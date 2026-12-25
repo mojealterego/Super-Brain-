@@ -16,8 +16,7 @@ class ManifestError(ValueError):
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
     try:
-        raw = Path(path).read_text(encoding="utf-8")
-        data = json.loads(raw)
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ManifestError(f"cannot read manifest: {exc}") from exc
     validate_manifest(data)
@@ -33,7 +32,7 @@ def _integer(value: Any, field: str) -> int:
 def validate_manifest(data: dict[str, Any]) -> None:
     if not isinstance(data, dict):
         raise ManifestError("manifest root must be an object")
-    if data.get("schema_version") != 1:
+    if data.get("schema_version") not in (1, "1.0.0"):
         raise ManifestError("unsupported schema_version")
     modules = data.get("modules")
     if not isinstance(modules, list) or len(modules) != 20:
@@ -47,24 +46,35 @@ def validate_manifest(data: dict[str, Any]) -> None:
         if not isinstance(name, str) or not name.strip() or name in names:
             raise ManifestError(f"modules[{index}].name is empty or duplicated")
         names.add(name)
-        total += _integer(module.get("parameters"), f"{name}.parameters")
-        active += _integer(module.get("active_parameters"), f"{name}.active_parameters")
+        params = _integer(module.get("parameters"), f"{name}.parameters")
+        active_params = _integer(module.get("active_parameters"), f"{name}.active_parameters")
+        if active_params > params:
+            raise ManifestError(f"{name}.active_parameters exceeds parameters")
+        total += params
+        active += active_params
     if total != EXPECTED_TOTAL_PARAMETERS:
         raise ManifestError(f"parameter total mismatch: {total}")
     if active != EXPECTED_ACTIVE_PARAMETERS:
         raise ManifestError(f"active parameter total mismatch: {active}")
-    if active > total:
-        raise ManifestError("active parameters exceed total parameters")
-    precision = data.get("precision")
-    if not isinstance(precision, dict):
-        raise ManifestError("precision policy is required")
-    for key in ("storage", "compute"):
-        value = precision.get(key)
-        if value not in ("BF16", "FP16", "FP32"):
-            raise ManifestError(f"precision.{key} is unsupported")
-    metadata = data.get("metadata", {})
-    if not isinstance(metadata, dict):
-        raise ManifestError("metadata must be an object")
-    for key, value in metadata.items():
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ManifestError(f"metadata.{key} must be finite")
+    totals = data.get("totals")
+    if not isinstance(totals, dict):
+        raise ManifestError("totals object is required")
+    if _integer(totals.get("parameters"), "totals.parameters") != total:
+        raise ManifestError("totals.parameters disagrees with module sum")
+    if _integer(totals.get("active_parameters"), "totals.active_parameters") != active:
+        raise ManifestError("totals.active_parameters disagrees with module sum")
+    if _integer(totals.get("module_count"), "totals.module_count") != len(modules):
+        raise ManifestError("totals.module_count mismatch")
+    model = data.get("model")
+    if not isinstance(model, dict) or model.get("d_model") != 4096 or model.get("layers") != 48:
+        raise ManifestError("OX-Ultra model dimensions mismatch")
+    policy = data.get("precision_policy")
+    if not isinstance(policy, dict) or policy.get("tq2_0_on_dale") is not False:
+        raise ManifestError("TQ2_0 must be explicitly forbidden on Dale-signed tensors")
+    l6e = data.get("l6e")
+    if not isinstance(l6e, dict) or l6e.get("cone_rank") != 5 or l6e.get("critical_subspace_dimensions") != 4:
+        raise ManifestError("L6E protected-subspace contract mismatch")
+    for section_name, section in (("totals", totals), ("model", model), ("precision_policy", policy), ("l6e", l6e)):
+        for key, value in section.items():
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ManifestError(f"{section_name}.{key} must be finite")
