@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "packages/import-payload/READY"
+      - "packages/import-payload-verified-v2/READY"
 
 permissions:
   contents: write
@@ -51,10 +51,10 @@ jobs:
           import tarfile
 
           root = pathlib.Path(".").resolve()
-          incoming = root / "packages" / "import-payload"
+          incoming = root / "packages" / "import-payload-verified-v2"
           parts = sorted(incoming.glob("part-*.b64"))
-          if len(parts) != 13:
-              raise SystemExit(f"Expected 13 payload chunks, found {len(parts)}")
+          if len(parts) != 19:
+              raise SystemExit(f"Expected 19 verified payload chunks, found {len(parts)}")
           encoded = b"".join(p.read_bytes().strip() for p in parts)
           archive_bytes = base64.b64decode(encoded, validate=True)
           digest = hashlib.sha256(archive_bytes).hexdigest()
@@ -112,6 +112,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add packages/omega-x-weights-integration references history packages/releases/omega-x-unified-import-2026-12-25.tar.xz
-          git rm -f packages/import-payload/part-*.b64
+          git rm -f packages/import-payload-verified-v2/part-*.b64
           git commit -m "Import complete OMEGA-X weight integration package 0.2.0"
           git push origin HEAD:main
