@@ -24,3 +24,16 @@ Tests are run locally and their reports are committed with the source. A passing
 3. Reject non-finite values and invalid tensor dimensions.
 4. Require verified cryptographic evidence before promoting a candidate.
 5. Keep original checkpoint provenance and immutable hashes in the ledger.
+
+
+## Continuous verification
+
+GitHub Actions runs tests on Python 3.11 and 3.12 for pushes to `main` and pull requests. The current bootstrap CI compiles source and reports branch coverage. Coverage is visible but is not yet a release-acceptance threshold because the complete 0.2.0 integration package is still awaiting verified import.
+
+## Integration package state
+
+The full 49-file consolidation archive is built locally and pinned in `docs/STATUS.md`. Its GitHub import workflow is fail-closed and requires a complete, correctly ordered payload plus a matching SHA-256 before extraction. No READY marker has been published while the payload integrity check is unresolved.
+
+## Original model weights
+
+The committed OX-Ultra manifest defines parameter budgets and module-level constraints only. It is not a checkpoint. Actual model weights are not present in this repository; no load, training, transformation or TCB acceptance is claimed.
