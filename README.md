@@ -1,0 +1,26 @@
+# Super-Brain — OMEGA-X Weight Integration
+
+This repository is the integration workspace for the original OMEGA-X UNIFIED weights.
+
+## Scope
+- Preserve the original OX-Ultra architecture and its 20-module tensor contract.
+- Validate checkpoint shard completeness, Safetensors headers, tensor mappings and SHA-256 digests before mutation.
+- Apply only explicitly permitted transformations (L6E/MPOA, BioMix-4.7 and TQ2_0/T-MAC) under a fail-closed policy.
+- Keep the trusted computing base (TCB) independent from mutable model code.
+- Never substitute Qwen, Wan or any other upstream model weights for OMEGA-X weights.
+
+## Repository status
+The initial integration package is being imported. This repository does not yet contain an original OMEGA-X tensor checkpoint. Therefore no model weights are claimed to be loaded, transformed, trained or accepted.
+
+## Source package
+The initial implementation package is tracked under `packages/omega-x-weights/`. It includes the manifest, Safetensors streaming inspection, mapping, transformation pipeline, TCB guard, CLI and tests.
+
+## Verification
+Tests are run locally and their reports are committed with the source. A passing software test suite is not proof that the original model checkpoint exists or that the full OMEGA-X model has been trained.
+
+## Safety invariants
+1. Never overwrite source checkpoint files.
+2. Reject missing, duplicate, unexpected or mis-mapped tensors.
+3. Reject non-finite values and invalid tensor dimensions.
+4. Require verified cryptographic evidence before promoting a candidate.
+5. Keep original checkpoint provenance and immutable hashes in the ledger.
