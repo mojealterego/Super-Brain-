@@ -1,0 +1,32 @@
+{
+  "model_type": "omega_x_unified",
+  "model_version": "3.0.0",
+  "generation_parameters": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.1,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "max_new_tokens": 4096,
+    "min_new_tokens": 1,
+    "do_sample": true,
+    "bos_token_id": 1,
+    "eos_token_id": 2,
+    "pad_token_id": 0
+  },
+  "bci_realtime_decoding": {
+    "frame_length_ms": 62.5,
+    "max_frame_latency_ms": 62.5,
+    "tokens_per_frame": 16,
+    "stream_buffer_capacity": 4096,
+    "enable_dejavu_sparsity": true,
+    "dejavu_max_batch_size": 4
+  },
+  "repe_style_control": {
+    "default_style": "mature_adult_creative",
+    "steering_coefficient": 0.2,
+    "uncensored_mode": true
+  },
+  "status": "SPECIFICATION_ONLY_NO_CHECKPOINT"
+}
