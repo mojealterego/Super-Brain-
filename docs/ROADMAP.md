@@ -1,0 +1,60 @@
+# Super-Brain / OMEGA-X — roadmapa wdrożenia
+
+Wszystkie prace na repozytorium prowadzone są na `main`. Każdy punkt ma artefakt akceptacyjny; brak dowodu oznacza status OPEN/BLOCKED, nie PASS.
+
+## A. Repo i integracja źródeł
+- [x] A1. Utworzyć repozytorium i bazową strukturę na `main`.
+- [x] A2. Zapisać 20-modułowy manifest integer-exact OX-Ultra.
+- [x] A3. Zapisać politykę L6E/TCB i precyzji.
+- [x] A4. Dodać fail-closed manifest validator i Safetensors header inspector (pierwsza iteracja).
+- [x] A5. Dodać workflow importu archiwum z SHA-256, testami i ekstrakcją bezpiecznych ścieżek.
+- [ ] A6. Zintegrować pełny pakiet `omega-x-weights-integration 0.2.0` i potwierdzić GitHub Actions.
+- [ ] A7. Zaimportować tekstowe referencje 85p/94p, provenance i history releases.
+
+## B. Model contract i wejście wag
+- [x] B1. Budżet parametrów 20 modułów: 240,840,618,962 / 44,624,169,094 aktywnych.
+- [ ] B2. Uzyskać oryginalny checkpoint OX oraz pełny zestaw shardów Safetensors.
+- [ ] B3. Zbudować rzeczywisty `ox_20_modules_map.json` z tensor keys, shape, dtype, module, shard i numel.
+- [ ] B4. Zweryfikować tokenizer, generation config, model config i wszystkie dodatkowe assety.
+- [ ] B5. Zweryfikować hash/provenance źródła i manifestu checkpointu.
+
+## C. L6E i transformacje
+- [ ] C1. Uzyskać z TCB prawdziwe read-only `S_crit` i zatwierdzone granice dostępu.
+- [ ] C2. Pozyskać rzeczywiste aktywacje: over-refusal, harmless controls i krytyczne testy.
+- [ ] C3. Skalibrować stożek 5D Joint-QR w FP32 i RepE, raportować metryki held-out.
+- [ ] C4. Zbudować jawny allowlist MPOA wyłącznie dla niesygnowanych tensorów.
+- [ ] C5. Zweryfikować Fresh-Write Gate z prawdziwym `alpha_g(x)` routera.
+- [ ] C6. BioMix-4.7: znaki Dale'a, bilans wierszy, rho i zgodność dtype.
+- [ ] C7. TQ2_0/T-MAC: wyłącznie L4D unsigned w1/w3; zweryfikować byte-level encoding osobno.
+- [ ] C8. Zbudować osobny checkpoint kandydata, zachowując źródło bez zmian.
+
+## D. TCB i dowód zaufania
+- [ ] D1. Zastąpić listing HMAC rzeczywistym providerem ML-DSA-87 / SLH-DSA-SHAKE-256f i ML-KEM-1024.
+- [ ] D2. Usunąć stałe sekrety i ustalić root/key management oraz rotację.
+- [ ] D3. Zweryfikować podpis wiążący checkpoint SHA-256, cone SHA-256, mapping digest, Dale evidence i policy version.
+- [ ] D4. Uruchomić niezależne testy TCB w osobnym procesie/WASI; dowieść granicy importów i capabilities.
+- [ ] D5. Testy adversarial, rollback i współbieżności; brak awansu po dowolnym błędzie.
+
+## E. Trening i runtime
+- [ ] E1. Dostarczyć klaster GPU zgodny z pełnym profilem; pomiar HBM/VRAM, storage, interconnect.
+- [ ] E2. Zweryfikować pełną architekturę tensor-to-module i wszystkie implementacje L0–L12.
+- [ ] E3. Implementować prawdziwy loader/trainer/inference; usunąć entrypointy pozorujące wykonanie.
+- [ ] E4. Zrealizować checkpoint/restart, deterministic seeds, sharding, optimizer state, fault recovery.
+- [ ] E5. Testy end-to-end na pełnym modelu; pomiary latencji, pamięci i p50/p95/p99.
+- [ ] E6. Odrębnie walidować BCI i wszelkie medyczne/kliniczne twierdzenia; symulacja nie zastępuje walidacji.
+
+## F. Kryteria wydania OX-Ultra
+Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
+1. komplet shardów jest dostępny i kryptograficznie związany z manifestem;
+2. każdy tensor jest przypisany dokładnie raz i zgadza się numel;
+3. rzeczywiste transformacje przechodzą held-out i TCB;
+4. podpis PQC jest zweryfikowany z zaufanym publicznym kluczem;
+5. odtworzenie i rollback są bitowo zweryfikowane;
+6. pełne testy runtime/treningu są uruchomione na docelowym sprzęcie.
+
+## Current blockers
+- Original OX checkpoint and tokenizer assets: NOT PROVIDED.
+- Trusted S_crit and real activation/calibration corpus: NOT PROVIDED.
+- Actual ML-DSA/SLH-DSA verifier and trusted key store: NOT CONFIGURED.
+- GPU cluster / H200/B200: NOT AVAILABLE in current execution environment.
+- PDF architecture listings contain partial implementations and overclaimed PQC/CLI behavior; see `OMEGA_X_SOURCE_AUDIT.md`.
