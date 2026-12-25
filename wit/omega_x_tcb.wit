@@ -1,0 +1,44 @@
+package omega-x:immune-tcb@3.0.0;
+
+interface types {
+    record dale-matrix-summary {
+        layer-name: string,
+        n-exc: u32,
+        sign-violations: u32,
+        max-row-imbalance: f64,
+        spectral-radius: f64,
+    }
+
+    record tcb-verdict {
+        approved: bool,
+        reason: string,
+        thresholdout-score: option<f64>,
+        pace-e-value: f64,
+        ddca-mcav: f64,
+        joint-crc-passed: bool,
+        hyperltl-noninterference: bool,
+        pqc-signature-hex: string,
+        state-sha256: string,
+    }
+}
+
+interface gatekeeper {
+    use types.{dale-matrix-summary, tcb-verdict};
+
+    verify-mutation: async func(
+        candidate-sha256: string,
+        dale-summaries: list<dale-matrix-summary>,
+        branching-m: f64,
+        train-score: f64,
+        holdout-score: f64,
+        site-shortcut-gap: f64,
+        risk-losses-flat: list<f64>,
+        drift-points-flat: list<f64>,
+    ) -> tcb-verdict;
+
+    attest-tcb-integrity: func() -> string;
+}
+
+world immune-kernel-sandbox {
+    export gatekeeper;
+}
