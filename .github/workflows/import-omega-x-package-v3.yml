@@ -1,0 +1,76 @@
+name: Import verified OMEGA-X 0.2.0 release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/import-payload-zip-v3/READY"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: omega-x-release-import-main
+  cancel-in-progress: false
+
+jobs:
+  import-verify-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test fail-closed archive importer
+        run: |
+          python -m pip install "pytest>=8.3"
+          python -m pytest -q tests/test_omega_x_release_import.py
+
+      - name: Reassemble, authenticate and safely extract the pinned release
+        run: |
+          python scripts/omega_x_release_import.py \
+            --payload-dir packages/import-payload-zip-v3 \
+            --repo-root .
+
+      - name: Install CPU verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=1.26" "scipy>=1.13" "safetensors>=0.4.5" "pytest>=8.3" "pytest-cov>=5.0"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"
+          python -m pip install --no-deps -e packages/omega-x-weights-integration
+
+      - name: Compile and run the complete release test suite
+        working-directory: packages/omega-x-weights-integration
+        run: |
+          python -m compileall -q omega_x_weights omega_x_tcb
+          python -m pytest -q --cov=omega_x_weights --cov=omega_x_tcb --cov-branch --cov-report=term-missing
+
+      - name: Verify the exact OX-Ultra manifest and CLI
+        working-directory: packages/omega-x-weights-integration
+        run: |
+          omega-x-weights --help
+          omega-x-weights validate-manifest
+
+      - name: Commit only after all verification gates pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/omega-x-weights-integration
+          git add packages/releases/omega-x-weights-integration-0.2.0.zip
+          git add packages/releases/omega-x-weights-integration-0.2.0.zip.SHA256
+          if git diff --cached --quiet; then
+            echo "Verified release is already committed."
+            exit 0
+          fi
+          git commit -m "Import verified OMEGA-X weight integration release 0.2.0"
+          git push origin HEAD:main
