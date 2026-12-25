@@ -1,0 +1,82 @@
+# OMEGA-X UNIFIED — audyt źródła i granic implementacji
+
+**Źródło:** `OMEGA-X UNIFIED (Ω∞): Krytycznie zaudytowana architektura...`, wydanie 94-stronicowe dostarczone 25.12.2026. Pełny tekst źródłowy, starszy tekst PDF, ekstrakty kodu oraz provenance są przechowywane w `references/`.
+
+## 1. Kontrakt architektury
+
+Dokument określa cztery płaszczyzny:
+- P1 — heterogeniczny substrat Chimera-X3D, bufor SPSC, polityka precyzji BioMix-4.7/TQ2_0/T-MAC, DejaVu, sterowanie fazowe DFX.
+- P2 — rdzeń biofizyczny L0–L5 i dziewięć modalności.
+- L6E — biprojekcyjna warstwa RepE / over-refusal.
+- P3 — NEURO-DGM Ω, ewolucja MoE, MAP-Elites/HGM/RQGM i Liquid Code UIR.
+- P4 — ONTOS L7–L12 oraz odrębna granica TCB.
+
+Główne wartości integer-exact:
+- OX-Ultra: 240,840,618,962 parametrów.
+- aktywne/token: 44,624,169,094.
+- d_model=4096, L=48, nominalnie 60 ekspertów (44–84), top-k=6.
+- L6E: 4,980,976 parametrów.
+
+Manifest w `configs/ox_ultra_tensor_manifest.json` odtwarza budżet 20 modułów i walidator sumuje wartości całkowite. To kontrakt budżetu, nie mapa rzeczywistych kluczy `state_dict`.
+
+## 2. Polityka wag i transformacji
+
+1. Macierze sygnowane prawem Dale'a pozostają poza bezpośrednią abliteracją MPOA.
+2. BioMix-4.7 / zatwierdzona ścieżka FP8 dotyczy sygnowanych wag; po kwantyzacji wymagane są kontrole znaków E/I, równowagi wierszy Rajana–Abbotta oraz promienia spektralnego.
+3. TQ2_0/T-MAC jest ograniczone do niesygnowanych wejść peryferyjnych `L4D_Periph_SwiGLU.w1/w3`. `w2_Dale` pozostaje w BioMix-4.7.
+4. L6E działa w FP32, chroni kotwicę nieszkodliwą i odczytywaną wyłącznie bazę S_crit z TCB; interwencja dla Mamba/DINT/Dale zachodzi przy świeżym zapisie aktywacji.
+5. Nazwy tensorów nie są wywnioskowane z etykiet architektury. Wymagana jest inspekcja prawdziwego checkpointu i jawny, kompletny tensor-map.
+6. Oryginał checkpointu jest niezmienny. Transformacje zapisują osobny kandydat, który nie jest automatycznie promowany.
+
+## 3. Krytyczne niezgodności wykazane w listingach PDF
+
+### 3.1. Rzekome PQC jest w listingu HMAC
+
+Listing `omega_x_tcb/pqc_crypto.py` na stronach 69–71 deklaruje FIPS 203/204/205, ale:
+- domyślny sekret jest wpisany w kodzie jako stała,
+- klucz jest wyprowadzany przez SHA3-512 z tego sekretu,
+- `sign_digest` tworzy HMAC-SHA3-512,
+- podpis zwraca tekstowy prefiks `pqc-ml-dsa87+slh256f:`.
+
+To **nie jest** ML-DSA-87, SLH-DSA-SHAKE-256f ani ML-KEM-1024. Sam opis algorytmu lub prefiks podpisu nie tworzy zgodności FIPS. Tego mechanizmu nie wolno używać do promocji checkpointu ani nazywać atestacją postkwantową.
+
+Wymagana naprawa: usunąć domyślny sekret, wprowadzić rzeczywisty provider kryptograficzny, zweryfikować algorytm i format klucza/podpisu, przypiąć zaufane klucze w zewnętrznym magazynie i wykonać testy wektorami zgodności. Do tego czasu TCB musi pozostać fail-closed.
+
+### 3.2. CLI nie dowodzi wykonania zadania
+
+Listing `omega_x/cli.py` na stronach 67–69 pokazuje `omega-train`, `omega-abliterate`, `omega-sleep` i `omega-evolve` jako procedury wypisujące konfigurację lub metadane. Nie uruchamiają one pętli treningowej, ładowania modelu, transformacji checkpointu ani ewolucji. Obecność entrypointu CLI nie jest dowodem działania funkcji.
+
+### 3.3. Deklarowana izolacja TCB nie jest granicą sprzętową/WASI
+
+Brak importów `torch` i mutowalnego `omega_x` w pakiecie TCB jest użyteczną granicą zależności Pythona. Sam w sobie nie stanowi jednak izolacji procesu, osobnego adresowania pamięci, kontenera WASI, TEE ani sprzętowego root-of-trust. Do takiego twierdzenia potrzebne są artefakty komponentu WASI, konfiguracja runtime, polityki sandbox i testy granicy.
+
+### 3.4. SPSC i substrat sprzętowy są częściowo modelowane
+
+Listing SPSC używa tablicy NumPy oraz zwykłych liczników head/tail; nie pokazuje atomików acquire/release ani dowodu lock-free dla współbieżności. Topologia zwraca klasy miejsc wykonania, ale listing nie implementuje RDMA, sched_ext, CUDA/Triton ani rzeczywistego dispatchera GPU. Są to kontrakty/adaptery do wdrożenia, a nie gotowa warstwa sprzętowa.
+
+### 3.5. Symulacje zredukowane nie oznaczają treningu 240B
+
+PDF (strony 21–23) jawnie rozróżnia symulacje operatorów o wymiarach d=64–400 od wielomiesięcznego pretreningu pełnego modelu. Wynik symulacji nie dowodzi powstania wag OX-Ultra. W repozytorium nadal nie ma rzeczywistego checkpointu OMEGA-X.
+
+### 3.6. Tokenizer i tensor map
+
+PDF podaje deklarację słownika 128k i przykładową strukturę BPE, ale listing nie dostarcza pełnego kompletnego `tokenizer.json` z 128k tokenów oraz pełnego zestawu merge rules. PDF opisuje plan `ox_20_modules_map.json`, ale nie dostarcza rzeczywistych tensor keys, wymiarów i shard references z checkpointu. Nie generujemy fikcyjnego tokenizera ani mapowania.
+
+## 4. Status dowodów
+
+| Obszar | Status |
+|---|---|
+| Integer-exact budżet 20 modułów | Zapisany i walidowany |
+| Odczyt nagłówków Safetensors i SHA-256 | Zaimplementowany w pakiecie 0.2.0 |
+| Jawny tensor-map walidator | Zaimplementowany; wymaga danych z prawdziwego checkpointu |
+| L6E/MPOA/BioMix helpery | Zaimplementowane; wymagają kalibracji rzeczywistymi aktywacjami |
+| Multi-shard candidate builder | Zaimplementowany; nie uruchomiony na OX |
+| TCB fail-closed i ledger | Zaimplementowane jako lokalna warstwa software |
+| Prawdziwe ML-DSA/SLH-DSA i klucz zaufania | BRAK — blokada promocji |
+| Oryginalny checkpoint OX | BRAK — nie dostarczono tensorów |
+| Trening / pełna inferencja OX-Ultra | NIE WYKONANO |
+| RDMA, B200/H200, WASI TCB, BCI | NIE WDROŻONO / brak sprzętu i runtime |
+
+## 5. Zasada oznaczania
+
+Statusy `PASS` wolno nadawać wyłącznie artefaktom, dla których istnieje wynik uruchomienia/testu i powiązany identyfikator wejścia. Nie wolno przenosić statusu testów zredukowanego operatora na cały model. Nie wolno nazywać HMAC kryptografią PQC ani manifestu checkpointem.
