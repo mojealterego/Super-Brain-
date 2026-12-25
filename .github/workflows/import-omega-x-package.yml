@@ -53,8 +53,8 @@ jobs:
           root = pathlib.Path(".").resolve()
           incoming = root / "packages" / "import-payload-verified-v2"
           parts = sorted(incoming.glob("part-*.b64"))
-          if len(parts) != 19:
-              raise SystemExit(f"Expected 19 verified payload chunks, found {len(parts)}")
+          if len(parts) != 33:
+              raise SystemExit(f"Expected 33 verified payload chunks, found {len(parts)}")
           encoded = b"".join(p.read_bytes().strip() for p in parts)
           archive_bytes = base64.b64decode(encoded, validate=True)
           digest = hashlib.sha256(archive_bytes).hexdigest()
