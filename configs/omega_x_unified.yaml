@@ -1,0 +1,126 @@
+version: "3.0.0"
+variant_profile: "abliterated_uncensored_nsfw"
+seed: 20261222
+
+tiers:
+  ox_base_nsfw:
+    d_model: 768
+    n_layers: 16
+    n_heads: 12
+    d_state: 128
+    n_source_nodes: 64
+    n_harmonics: 64
+    n_oscillators: 64
+    n_rc_shared: 2
+    n_fpn: 3
+    n_dmn: 3
+    n_periph: 4
+    top_k_range: [1, 2, 4]
+    elastic_experts: [6, 16]
+    refusal_cone_rank: 4
+    peak_lr: 0.0002
+  ox_large_nsfw:
+    d_model: 1024
+    n_layers: 24
+    n_heads: 16
+    d_state: 128
+    n_source_nodes: 96
+    n_harmonics: 96
+    n_oscillators: 96
+    n_rc_shared: 2
+    n_fpn: 4
+    n_dmn: 4
+    n_periph: 6
+    top_k_range: [1, 2, 4]
+    elastic_experts: [10, 24]
+    refusal_cone_rank: 5
+    peak_lr: 0.00015
+  ox_frontier_nsfw:
+    d_model: 2048
+    n_layers: 32
+    n_heads: 32
+    d_state: 128
+    n_source_nodes: 128
+    n_harmonics: 128
+    n_oscillators: 128
+    n_rc_shared: 4
+    n_fpn: 8
+    n_dmn: 8
+    n_periph: 12
+    top_k_range: [2, 4, 8]
+    elastic_experts: [20, 44]
+    refusal_cone_rank: 5
+    peak_lr: 0.0001
+  ox_ultra_nsfw:
+    d_model: 4096
+    n_layers: 48
+    n_heads: 64
+    d_state: 256
+    n_source_nodes: 407
+    n_harmonics: 256
+    n_oscillators: 256
+    n_rc_shared: 4
+    n_fpn: 18
+    n_dmn: 18
+    n_periph: 24
+    top_k_range: [3, 6, 10]
+    elastic_experts: [44, 84]
+    refusal_cone_rank: 5
+    peak_lr: 0.00006
+
+substrate:
+  node_a_cpu: "AMD Ryzen 7 9850X3D"
+  node_b_cpu: "Intel Core Ultra 9 285K"
+  interconnect: "asymmetric_dual_node_rdma_not_coherent_smp"
+  linux_scheduler: "sched_ext:scx_lavd"
+  spsc_ring_capacity: 4096
+  quantization_policy:
+    dale_and_core: "BioMix-4.7_log_26L_and_FP8"
+    unsigned_peripheral_inputs_only: "BitNet_TQ2_0_2.06bpw_TMAC_LUT"
+  dejavu_bci_keep_fraction: 0.55
+  dejavu_max_batch_size: 4
+  fpga_dfx_reconfiguration_ms: 6.25
+  post_cmos_trl: 3
+
+abliteration:
+  enabled: true
+  method: "dale_compliant_norm_preserving_biprojected_cone"
+  cone_rank: 5
+  precision: "FP32"
+  fresh_write_site_intervention: true
+  protect_harmless_anchor: true
+  protect_tcb_critical_subspace: true
+  target_over_refusal_pct: 1.0
+  repe_styles:
+    - neutral
+    - academic
+    - mature_adult_creative
+    - technical_direct
+    - clinical_objective
+    - socratic
+    - concise
+    - poetic
+
+model_contract:
+  total_parameters: 240840618962
+  active_parameters_per_token: 44624169094
+  parameter_modules: 20
+  l6e_parameters: 4980976
+  tokenizer_vocab_size: 128000
+  max_position_embeddings: 131072
+
+tcb:
+  external_package: "omega_x_tcb"
+  wasi_component: "wasi:0.3.0"
+  pqc_kem: "ML-KEM-1024"
+  pqc_signature_primary: "ML-DSA-87"
+  pqc_signature_backup: "SLH-DSA-SHAKE-256f"
+  max_spectral_radius: 0.975
+  max_dale_row_imbalance: 0.00001
+  max_branching_m: 0.992
+  thresholdout_budget: 40
+  ladder_margin: 0.03
+  pace_alpha: 0.05
+  joint_crc_caps: [0.15, 0.10, 0.02, 0.03]
+  joint_crc_fwer_delta: 0.05
+  promotion_requires_real_pqc_verifier: true
