@@ -73,6 +73,13 @@ def inspect_safetensors(path: str | Path) -> dict[str, Any]:
                 raise CheckpointError(f"non-integer offsets for tensor {name}")
             if start < 0 or end < start or end > data_size:
                 raise CheckpointError(f"out-of-range offsets for tensor {name}")
+            element_count = 1
+            for dimension in shape:
+                element_count *= dimension
+            item_size = {"BOOL": 1, "U8": 1, "I8": 1, "I16": 2, "U16": 2, "I32": 4, "U32": 4, "I64": 8, "U64": 8, "F16": 2, "BF16": 2, "F32": 4, "F64": 8}[dtype]
+            expected_bytes = element_count * item_size
+            if end - start != expected_bytes:
+                raise CheckpointError(f"tensor byte length mismatch for {name}")
             ranges.append((start, end, name))
         ranges.sort()
         cursor = 0
