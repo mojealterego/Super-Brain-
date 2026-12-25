@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "packages/import-payload/*.b64"
+      - "packages/import-payload/READY"
 
 permissions:
   contents: write
@@ -35,8 +35,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="packages/releases/omega-x-weights-integration-0.2.0.tar.xz"
-          EXPECTED="e46eb056e6332d1cd306c159c78181584744eaef621586a99f8d74a006f6c8e1"
+          ARCHIVE="packages/releases/omega-x-unified-import-2026-12-25.tar.xz"
+          EXPECTED="9688cf38b2d2b68148297911850c46fb2d263c75c4739f35662884e362b5dee7"
           mkdir -p packages/releases
           if [[ -f "$ARCHIVE" ]]; then
             ACTUAL="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
@@ -53,33 +53,33 @@ jobs:
           root = pathlib.Path(".").resolve()
           incoming = root / "packages" / "import-payload"
           parts = sorted(incoming.glob("part-*.b64"))
-          if len(parts) != 6:
-              raise SystemExit(f"Expected 6 payload chunks, found {len(parts)}")
+          if len(parts) != 13:
+              raise SystemExit(f"Expected 13 payload chunks, found {len(parts)}")
           encoded = b"".join(p.read_bytes().strip() for p in parts)
           archive_bytes = base64.b64decode(encoded, validate=True)
           digest = hashlib.sha256(archive_bytes).hexdigest()
-          expected = "e46eb056e6332d1cd306c159c78181584744eaef621586a99f8d74a006f6c8e1"
+          expected = "9688cf38b2d2b68148297911850c46fb2d263c75c4739f35662884e362b5dee7"
           if digest != expected:
               raise SystemExit(f"SHA-256 mismatch: {digest}")
-          archive = root / "packages" / "releases" / "omega-x-weights-integration-0.2.0.tar.xz"
+          archive = root / "packages" / "releases" / "omega-x-unified-import-2026-12-25.tar.xz"
           archive.write_bytes(archive_bytes)
           destination = root / "packages" / "omega-x-weights-integration"
           if destination.exists():
               raise SystemExit("Refusing to overwrite an existing integration package")
           with tarfile.open(fileobj=__import__("io").BytesIO(archive_bytes), mode="r:xz") as bundle:
               members = bundle.getmembers()
-              if len([m for m in members if m.isfile()]) != 41:
+              if len([m for m in members if m.isfile()]) != 49:
                   raise SystemExit("Archive file count mismatch")
-              prefix = "omega-x-weights-integration/"
+              allowed_roots = {"packages", "references", "history"}
               for member in members:
                   name = pathlib.PurePosixPath(member.name)
-                  if name.is_absolute() or ".." in name.parts or not member.name.startswith(prefix):
+                  if name.is_absolute() or ".." in name.parts or not name.parts or name.parts[0] not in allowed_roots:
                       raise SystemExit(f"Unsafe archive path: {member.name}")
                   if member.issym() or member.islnk() or not (member.isfile() or member.isdir()):
                       raise SystemExit(f"Unsupported archive entry: {member.name}")
-              bundle.extractall(root / "packages", members=members, filter="data")
-          if not destination.is_dir():
-              raise SystemExit("Expected extracted package directory is missing")
+              bundle.extractall(root, members=members, filter="data")
+          if not destination.is_dir() or not (root / "references" / "SOURCE_PROVENANCE.json").is_file() or not (root / "history" / "RELEASE_HISTORY.json").is_file():
+              raise SystemExit("Expected package, references or release history is missing")
           print(f"Extracted {len([m for m in members if m.isfile()])} files; SHA256={digest}")
           PY
           echo "already_imported=false" >> "$GITHUB_OUTPUT"
@@ -111,7 +111,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/omega-x-weights-integration packages/releases/omega-x-weights-integration-0.2.0.tar.xz
+          git add packages/omega-x-weights-integration references history packages/releases/omega-x-unified-import-2026-12-25.tar.xz
           git rm -f packages/import-payload/part-*.b64
           git commit -m "Import complete OMEGA-X weight integration package 0.2.0"
           git push origin HEAD:main
