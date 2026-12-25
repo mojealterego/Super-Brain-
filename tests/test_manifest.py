@@ -18,7 +18,14 @@ def valid_manifest():
         total_left -= count
         active_left -= active
         modules.append({"name": f"module-{i}", "parameters": count, "active_parameters": active})
-    return {"schema_version": 1, "modules": modules, "precision": {"storage": "BF16", "compute": "BF16"}}
+    return {
+        "schema_version": "1.0.0",
+        "model": {"d_model": 4096, "layers": 48},
+        "totals": {"parameters": EXPECTED_TOTAL_PARAMETERS, "active_parameters": EXPECTED_ACTIVE_PARAMETERS, "module_count": 20},
+        "precision_policy": {"tq2_0_on_dale": False},
+        "l6e": {"cone_rank": 5, "critical_subspace_dimensions": 4},
+        "modules": modules,
+    }
 
 
 def test_accepts_exact_contract():
@@ -49,5 +56,19 @@ def test_rejects_boolean_as_integer():
 def test_rejects_duplicate_names():
     data = valid_manifest()
     data["modules"][1]["name"] = data["modules"][0]["name"]
+    with pytest.raises(ManifestError):
+        validate_manifest(data)
+
+
+def test_rejects_tq2_on_dale():
+    data = valid_manifest()
+    data["precision_policy"]["tq2_0_on_dale"] = True
+    with pytest.raises(ManifestError):
+        validate_manifest(data)
+
+
+def test_rejects_incorrect_l6e_dimensions():
+    data = valid_manifest()
+    data["l6e"]["critical_subspace_dimensions"] = 5
     with pytest.raises(ManifestError):
         validate_manifest(data)
