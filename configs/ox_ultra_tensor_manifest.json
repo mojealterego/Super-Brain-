@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "document": "OMEGA-X UNIFIED (Ω∞): Krytycznie zaudytowana architektura w wariancie Abliterated Uncensored NSFW",
+    "pages": [
+      1,
+      10,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      24,
+      28,
+      29,
+      30,
+      31,
+      50,
+      51,
+      52
+    ],
+    "contract": "Integer-exact architecture budget from PDF; this is not a trained checkpoint."
+  },
+  "variant": "OX-Ultra-NSFW",
+  "model": {
+    "d_model": 4096,
+    "layers": 48,
+    "experts_min": 44,
+    "experts_nominal": 60,
+    "experts_max": 84,
+    "top_k_nominal": 6,
+    "nominal_active_fraction": 0.18528506
+  },
+  "totals": {
+    "parameters": 240840618962,
+    "active_parameters": 44624169094,
+    "module_count": 20,
+    "bf16_raw_weight_gib": 448.6,
+    "biomix47_tq2_hybrid_vram_gib": 122.95,
+    "l6e_parameters": 4980976,
+    "l6e_parameter_mib": 19
+  },
+  "precision_policy": {
+    "dale_signed": "BIO_MIX_4_7_LOG_26_LEVEL_OR_APPROVED_FP8_ONLY",
+    "unsigned_peripheral_l4d_w1_w3": "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION",
+    "tq2_0_on_dale": false,
+    "direct_mpoa_requires_exact_unsigned_tensor_allowlist": true,
+    "fresh_write_gate_for_dale_mamba_dint_outputs": true,
+    "spectral_radius_max": 0.975,
+    "dale_row_imbalance_max": 0.00001
+  },
+  "l6e": {
+    "cone_rank": 5,
+    "critical_subspace_dimensions": 4,
+    "precision": "FP32",
+    "harmless_anchor_protected": true,
+    "critical_tcb_subspace_read_only": true,
+    "direct_dale_weight_edits_forbidden": true,
+    "fresh_write_intervention": true,
+    "repE_styles": [
+      "neutral",
+      "academic",
+      "mature_adult_creative",
+      "technical_direct",
+      "clinical_objective",
+      "socratic",
+      "concise",
+      "poetic"
+    ]
+  },
+  "modules": [
+    {
+      "name": "L0_Frontend_Base",
+      "parameters": 211991694,
+      "active_parameters": 211991694,
+      "dale_signed": false
+    },
+    {
+      "name": "L0B_SensoryGT",
+      "parameters": 16793600,
+      "active_parameters": 16793600,
+      "dale_signed": false
+    },
+    {
+      "name": "L1_Neuromod",
+      "parameters": 8395268,
+      "active_parameters": 8395268,
+      "dale_signed": false
+    },
+    {
+      "name": "L2A_SSM_Mamba3",
+      "parameters": 5287827456,
+      "active_parameters": 5287827456,
+      "dale_signed": true
+    },
+    {
+      "name": "L2B_DINT_Attn",
+      "parameters": 1208209152,
+      "active_parameters": 1208209152,
+      "dale_signed": true
+    },
+    {
+      "name": "L2C_ATLAS_DeltaMem",
+      "parameters": 887198208,
+      "active_parameters": 887198208,
+      "dale_signed": false
+    },
+    {
+      "name": "L3_Kuramoto_CTM_Sheaf",
+      "parameters": 262388760,
+      "active_parameters": 262388760,
+      "dale_signed": false
+    },
+    {
+      "name": "L4A_SN_Router_DejaVu",
+      "parameters": 44074896,
+      "active_parameters": 44074896,
+      "dale_signed": false
+    },
+    {
+      "name": "L4B_RichClub_L23",
+      "parameters": 14500233216,
+      "active_parameters": 14500233216,
+      "dale_signed": true
+    },
+    {
+      "name": "L4C_FPN_DMN_L23",
+      "parameters": 130502098944,
+      "active_parameters": 13050209894,
+      "dale_signed": true
+    },
+    {
+      "name": "L4D_Periph_SwiGLU",
+      "parameters": 86973087744,
+      "active_parameters": 8697308774,
+      "dale_signed": true
+    },
+    {
+      "name": "L5_World_VJEPA21",
+      "parameters": 533912720,
+      "active_parameters": 266956360,
+      "dale_signed": false
+    },
+    {
+      "name": "L6A_D_RSI_EvoMeta",
+      "parameters": 199014232,
+      "active_parameters": 14271304,
+      "dale_signed": true
+    },
+    {
+      "name": "L6E_Abliterated_RepE",
+      "parameters": 4980976,
+      "active_parameters": 4980976,
+      "dale_signed": false
+    },
+    {
+      "name": "L7_GNW_KineticHopfield",
+      "parameters": 92274688,
+      "active_parameters": 92274688,
+      "dale_signed": false
+    },
+    {
+      "name": "L8_ActiveInf_BraiNCA",
+      "parameters": 25567232,
+      "active_parameters": 25567232,
+      "dale_signed": false
+    },
+    {
+      "name": "L9_VSA_NARS_BalkePearl",
+      "parameters": 34013824,
+      "active_parameters": 17006912,
+      "dale_signed": false
+    },
+    {
+      "name": "L10_ToM_Heyting",
+      "parameters": 25198848,
+      "active_parameters": 12599424,
+      "dale_signed": false
+    },
+    {
+      "name": "L11_Metacog_PolyTr",
+      "parameters": 14952448,
+      "active_parameters": 7476224,
+      "dale_signed": false
+    },
+    {
+      "name": "L12_MR_Autopoiesis",
+      "parameters": 8405056,
+      "active_parameters": 8405056,
+      "dale_signed": false
+    }
+  ]
+}
