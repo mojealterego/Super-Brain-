@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "variant": "OX-Ultra-NSFW",
+  "d_model": 4096,
+  "layers": 48,
+  "cone_rank": 5,
+  "abliteration_precision": "FP32",
+  "alpha": 1,
+  "quantization": {
+    "dale_core": "BioMix-4.7_log_26L_only",
+    "unsigned_peripheral_inputs": "TQ2_0_TMAC_LUT_only_after_separate_validation",
+    "tq2_0_for_dale": false
+  },
+  "protected_weight_tokens": [
+    "dale",
+    "w_out_dale",
+    "w_o_dale",
+    "w_soma_dale",
+    "s_crit",
+    "tcb"
+  ],
+  "direct_mpoa_targets": [],
+  "fresh_write_gate_targets": [],
+  "tcb": {
+    "max_spectral_radius": 0.975,
+    "max_dale_row_imbalance": 0.00001,
+    "max_branching_m": 0.992,
+    "require_pqc_attestation_for_promotion": true
+  },
+  "policy": {
+    "require_exact_tensor_name_allowlist": true,
+    "preserve_source_checkpoint": true,
+    "candidate_only_until_tcb_approval": true,
+    "never_label_upstream_checkpoint_as_ox": true
+  }
+}
