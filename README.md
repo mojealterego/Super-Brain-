@@ -37,3 +37,8 @@ The full 49-file consolidation archive is built locally and pinned in `docs/STAT
 ## Original model weights
 
 The committed OX-Ultra manifest defines parameter budgets and module-level constraints only. It is not a checkpoint. Actual model weights are not present in this repository; no load, training, transformation or TCB acceptance is claimed.
+
+
+## Architecture-derived initialization work
+
+The OX-Ultra L4 tensor layout is being built from the PDF's exact 20-module parameter contract. The first exported slice derives the full L4B/L4C/L4D names and shapes from integer budgets; it is not a trained or pretrained checkpoint. Raw initialization size and available storage are preflighted before any large shard write.

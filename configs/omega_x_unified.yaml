@@ -65,6 +65,8 @@ tiers:
     n_periph: 24
     top_k_range: [3, 6, 10]
     elastic_experts: [44, 84]
+    expert_hidden_dim: 294912
+    expert_expansion_ratio: 72
     refusal_cone_rank: 5
     peak_lr: 0.00006
 

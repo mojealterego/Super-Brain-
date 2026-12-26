@@ -32,7 +32,16 @@
     "experts_nominal": 60,
     "experts_max": 84,
     "top_k_nominal": 6,
-    "nominal_active_fraction": 0.18528506
+    "nominal_active_fraction": 0.18528506,
+    "expert_hidden_dim": 294912,
+    "expert_expansion_ratio": 72,
+    "expert_topology": {
+      "rich_club_shared": 4,
+      "fpn": 18,
+      "dmn": 18,
+      "peripheral": 24
+    },
+    "layout_contract": "L4 tensor dimensions are solved from exact integer module budgets; see docs/OMEGA_X_L4_TENSOR_LAYOUT.md."
   },
   "totals": {
     "parameters": 240840618962,

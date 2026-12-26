@@ -50,3 +50,20 @@ A7 is partially complete: both supplied OMEGA-X texts and their provenance are i
 - `packages/import-payload/`: legacy `part-01`–`part-10` files; this is not the 25-part pinned ZIP payload.
 
 The latest inspected GitHub Actions run (run `51806090172`, commit `75baade`) ended with both Python matrix jobs failed and no recorded steps (`runner_id=0`). The job log endpoint was unavailable, so the failure cannot responsibly be attributed to source code. Local execution evidence is still required.
+
+
+## OX-Ultra L4 tensor layout — 2026-12-26
+
+Added a derived, exact tensor map for the three L4 modules:
+- L4B RichClub L23: 4 dendritic experts, 14,500,233,216 parameters.
+- L4C FPN/DMN L23: 36 dendritic experts, 130,502,098,944 parameters.
+- L4D peripheral SwiGLU: 24 experts, 86,973,087,744 parameters.
+- Independent PDF budget equations resolve to hidden_dim=294,912 and expansion ratio=72.
+- The layout generator defines 416 tensor names, shapes, BF16/F32 master dtypes, Dale flags and inference precision policies.
+- Combined L4 parameter count: 231,975,419,904.
+- L4 raw BF16/F32 initialization footprint: approximately 576.18 GiB. No full-size checkpoint bytes have been written.
+- State remains LAYOUT_ONLY_NO_TRAINED_WEIGHTS. The map is a derived architecture artifact, not proof of pretrained weights or training.
+
+The PDF's later generic MoE listing routes all 60 experts through one L23 class; this conflicts with the exact module budgets and the L4D-only TQ2_0 fence. The implementation uses the separate 36 L4C L23 + 24 L4D SwiGLU groups. See `docs/OMEGA_X_L4_TENSOR_LAYOUT.md`.
+
+Tests for exact L4 budgets, tensor inventory, precision fences and atomic layout export were added. Execution against the GitHub main checkout is still pending; no PASS is claimed.

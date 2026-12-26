@@ -80,3 +80,16 @@ PDF podaje deklarację słownika 128k i przykładową strukturę BPE, ale listin
 ## 5. Zasada oznaczania
 
 Statusy `PASS` wolno nadawać wyłącznie artefaktom, dla których istnieje wynik uruchomienia/testu i powiązany identyfikator wejścia. Nie wolno przenosić statusu testów zredukowanego operatora na cały model. Nie wolno nazywać HMAC kryptografią PQC ani manifestu checkpointem.
+
+## 6. L4 exact tensor-layout reconstruction
+
+The PDF's module budget table and implementation snippets expose sufficient architectural information to derive the L4B/L4C/L4D tensor shapes. The implementation derives one shared hidden width from three independent integer equations and rejects any mismatch against the manifest:
+
+- L4B/L4C dendritic expert: H(3D+4).
+- L4D SwiGLU expert: 3HD.
+- For D=4096, topology 4/36/24, and the exact module budgets, each equation yields H=294,912.
+- The L4 map contains 416 named tensor specifications and sums to 231,975,419,904 parameters.
+
+The PDF's later generic MoE class listing routes all 60 routed experts through one L23 expert class. That conflicts with the earlier module table and with the precision rule which confines TQ2_0 to peripheral L4D w1/w3. The implementation follows the exact three module budgets and keeps L4D as a distinct SwiGLU expert family.
+
+This map is a source-derived tensor contract. Its BF16/F32 raw initialization estimate is approximately 576.18 GiB for L4 alone. No full-sized tensor bytes have been written and no pretrained/trained status is implied.
