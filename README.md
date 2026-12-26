@@ -13,7 +13,7 @@ This repository is the integration workspace for the original OMEGA-X UNIFIED we
 The initial integration package is being imported. This repository does not yet contain an original OMEGA-X tensor checkpoint. Therefore no model weights are claimed to be loaded, transformed, trained or accepted.
 
 ## Source package
-The initial implementation package is tracked under `packages/omega-x-weights/`. It includes the manifest, Safetensors streaming inspection, mapping, transformation pipeline, TCB guard, CLI and tests.
+The intended complete integration package target is `packages/omega-x-weights-integration/`. It is not yet present on `main`. The current `src/omega_x_weights/` package is only the bootstrap manifest validator and read-only Safetensors inspector; it is not the complete 0.2.0 transformation/TCB pipeline.
 
 ## Verification
 Tests are run locally and their reports are committed with the source. A passing software test suite is not proof that the original model checkpoint exists or that the full OMEGA-X model has been trained.

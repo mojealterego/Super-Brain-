@@ -9,7 +9,11 @@ Wszystkie prace na repozytorium prowadzone są na `main`. Każdy punkt ma artefa
 - [x] A4. Dodać fail-closed manifest validator i Safetensors header inspector (pierwsza iteracja).
 - [x] A5. Dodać workflow importu archiwum z SHA-256, testami i ekstrakcją bezpiecznych ścieżek.
 - [ ] A6. Zintegrować pełny pakiet `omega-x-weights-integration 0.2.0` i potwierdzić GitHub Actions.
-- [ ] A7. Zaimportować tekstowe referencje 85p/94p, provenance i history releases.
+- [ ] A7. Zaimportować tekstowe referencje historyczne, provenance i history releases.
+  - [x] A7.1. Zaimportować tekstowy wyciąg 94-stronicowego PDF wraz z listingami 18 plików.
+  - [x] A7.2. Zaimportować drugi dostarczony wariant 81-stronicowy; nie traktować go jako brakującego PDF 85p.
+  - [x] A7.3. Zapisać SHA-256, rozmiary i liczbę stron obu źródeł w `references/SOURCE_PROVENANCE.json`.
+  - [ ] A7.4. Odzyskać/zweryfikować historyczny PDF 85p oraz oryginalne metadane `history/releases`.
 
 ## B. Model contract i wejście wag
 - [x] B1. Budżet parametrów 20 modułów: 240,840,618,962 / 44,624,169,094 aktywnych.
@@ -53,6 +57,9 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 6. pełne testy runtime/treningu są uruchomione na docelowym sprzęcie.
 
 ## Current blockers
+- A6 pinned ZIP release (`74,943 bytes`, SHA-256 `cd4465d5f476675b0b2da1ec810da0e9081ef72292ec922cff43ad5237e32afd`): `packages/import-payload-zip-v3/` contains only its README; the 25 numbered payload chunks and `READY` are absent.
+- The separate v2 staging directory currently has `part-001`–`part-023` and `part-025`, but no `part-024`; its README/import workflow also disagree on the expected 33-chunk layout. No exact archive reconstruction is possible from that state.
+- The two OMEGA-X architecture PDFs now provide page-marked 94p and 81p text references, but neither contains the pinned 0.2.0 ZIP or original model tensors. The cited 85p historical PDF and release-history bundle remain unverified.
 - Original OX checkpoint and tokenizer assets: NOT PROVIDED.
 - Trusted S_crit and real activation/calibration corpus: NOT PROVIDED.
 - Actual ML-DSA/SLH-DSA verifier and trusted key store: NOT CONFIGURED.

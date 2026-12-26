@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "extracted_at_utc": "2026-12-26",
+  "extraction_method": "Conversation Files parsed-text extraction preserving explicit PDF page markers; OCR not used.",
+  "files": [
+    {
+      "source_filename": "OMEGA-X UNIFIED Abliterated (2) (1).pdf",
+      "pages": 94,
+      "source_bytes": 935879,
+      "source_sha256": "5b753eff6c9a08b55fcd29eccf6ae4acdcb42a885038def0dfebd4870870db91",
+      "repository_text_path": "references/OMEGA-X-UNIFIED-Abliterated-94p.txt",
+      "extracted_text_characters": 213821,
+      "content_scope": "Architecture specification, implementation plan, and 18 source-code listings."
+    },
+    {
+      "source_filename": "OMEGA-X UNIFIED Abliterated (3).pdf",
+      "pages": 81,
+      "source_bytes": 901394,
+      "source_sha256": "9681e00d90cfc2f87b2f39d7edcc6fdbc9c2c71eb99ae470f0e89107ff53a1c8",
+      "repository_text_path": "references/OMEGA-X-UNIFIED-Abliterated-81p.txt",
+      "extracted_text_characters": 160357,
+      "content_scope": "Second architecture-source variant with the 18 source-code listings."
+    }
+  ],
+  "limitations": [
+    "Text extracts preserve page boundaries but do not embed the original PDF raster figures, tables-as-images, or page layout.",
+    "Neither source PDF contains the pinned omega-x-weights-integration 0.2.0 ZIP payload or original OX-Ultra Safetensors checkpoint shards.",
+    "The 81-page attachment is not the 85-page historical reference named by older repository notes; that 85-page document remains unverified."
+  ]
+}

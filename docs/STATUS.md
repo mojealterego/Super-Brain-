@@ -30,3 +30,23 @@ It contains 49 regular files: the 41-file `omega_x_weights 0.2.0` implementation
 The GitHub import workflow is deliberately gated on `packages/import-payload/READY`. That marker must not be created until every Base64 segment is present, in order, and the reconstructed archive matches the SHA-256 above. The currently staged segments have not yet passed that end-to-end reconstruction check. Therefore the workflow has not been authorized to extract or commit the package, and this status must remain **IMPORT_PENDING**.
 
 No original OX-Ultra checkpoint shards are present. The architecture manifest is a parameter-budget contract, not model tensors. No weights have been loaded, transformed, trained or TCB-approved.
+
+
+## Source PDF import — 2026-12-26
+
+This commit adds page-marked text references for both supplied OMEGA-X architecture PDFs:
+- 94 pages: `references/OMEGA-X-UNIFIED-Abliterated-94p.txt`.
+- 81 pages: `references/OMEGA-X-UNIFIED-Abliterated-81p.txt` (the supplied file is 81 pages, not 85).
+- Original attachment sizes, SHA-256 digests, page counts and extraction metadata: `references/SOURCE_PROVENANCE.json`.
+
+The 94-page source includes all 18 architecture file listings in source pages 25–80. This is a reference snapshot, not proof that the PDF's claimed implementation results were reproduced in this repository. The independent source audit remains binding.
+
+A7 is partially complete: both supplied OMEGA-X texts and their provenance are imported. The separately cited 85-page historical source and release-history metadata remain unverified.
+
+## Current payload inventory — verified against main
+
+- `packages/import-payload-zip-v3/`: README only; no numbered parts and no READY marker.
+- `packages/import-payload-verified-v2/`: 24 chunk files are present (`part-001`–`part-023`, `part-025`); `part-024` is missing. Its README says 33 parts, while the actual staged inventory does not satisfy that contract.
+- `packages/import-payload/`: legacy `part-01`–`part-10` files; this is not the 25-part pinned ZIP payload.
+
+The latest inspected GitHub Actions run (run `51806090172`, commit `75baade`) ended with both Python matrix jobs failed and no recorded steps (`runner_id=0`). The job log endpoint was unavailable, so the failure cannot responsibly be attributed to source code. Local execution evidence is still required.
