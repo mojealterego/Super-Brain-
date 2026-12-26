@@ -59,7 +59,7 @@ Added a derived, exact tensor map for the three L4 modules:
 - L4C FPN/DMN L23: 36 dendritic experts, 130,502,098,944 parameters.
 - L4D peripheral SwiGLU: 24 experts, 86,973,087,744 parameters.
 - Independent PDF budget equations resolve to hidden_dim=294,912 and expansion ratio=72.
-- The layout generator defines 416 tensor names, shapes, BF16/F32 master dtypes, Dale flags and inference precision policies.
+- The layout generator defines 480 state entries: 416 parameter tensors plus 64 scalar scale_guard buffers, with shapes, BF16/F32 dtypes, Dale flags and inference precision policies.
 - Combined L4 parameter count: 231,975,419,904.
 - L4 raw BF16/F32 initialization footprint: approximately 576.18 GiB. No full-size checkpoint bytes have been written.
 - State remains LAYOUT_ONLY_NO_TRAINED_WEIGHTS. The map is a derived architecture artifact, not proof of pretrained weights or training.
@@ -80,3 +80,6 @@ Added:
 All generated weight artifacts are explicitly marked INITIALIZED_NOT_TRAINED (`pretrained=false`, `trained=false`). The builder does not claim model training. The complete L4 slice requires approximately 576.18 GiB of raw BF16/F32 tensor storage before headers and the required reserve. Full shard writing has not been run on the constrained execution filesystem; the CLI must refuse to start if the preflight reserve cannot be met.
 
 Seven additional tests cover deterministic initialization, BF16/F32 byte counts, Safetensors offsets, duplicate rejection, shard boundaries and disk reserve. They are authored but have not yet been executed against the latest GitHub main checkout.
+
+
+The PyTorch L4 state model and its meta-device tests have been added. They remain pending execution; do not treat the meta shape-check as a real allocation, trained checkpoint or inference run.

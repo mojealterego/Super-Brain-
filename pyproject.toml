@@ -12,6 +12,7 @@ license = {text = "MIT"}
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
+model = ["torch>=2.5"]
 test = ["pytest>=8", "coverage[toml]>=7"]
 
 [project.scripts]

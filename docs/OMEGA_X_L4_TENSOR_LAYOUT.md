@@ -23,7 +23,7 @@ For D=4096, the PDF table gives 4 L4B experts, 36 L4C experts (18 FPN +18 DMN), 
 | L4D Peripheral SwiGLU | 24 | 86,973,087,744 | 294,912 |
 | **Total** | **64** | **231,975,419,904** | |
 
-The 80/20 split at this hidden dimension is 235,930 excitatory and 58,982 inhibitory channels. The map contains 416 named tensor specifications. Its initializer footprint, using BF16 for dense projections and FP32 for Dale log magnitudes / dendritic control vectors, is approximately 576.18 GiB. This is a raw storage estimate, not the PDF's 122.95 GiB inference claim; KV cache, runtime buffers, quantization metadata and full-model memory are outside this L4-only map.
+The 80/20 split at this hidden dimension is 235,930 excitatory and 58,982 inhibitory channels. The full L4 state map contains 480 named tensor specifications: 416 trainable parameter tensors plus 64 scalar `scale_guard` buffers. Buffers are included in the checkpoint index but excluded from the integer parameter budgets. Its initializer footprint, using BF16 for dense projections and FP32 for Dale log magnitudes / dendritic control vectors, is approximately 576.18 GiB. This is a raw storage estimate, not the PDF's 122.95 GiB inference claim; KV cache, runtime buffers, quantization metadata and full-model memory are outside this L4-only map.
 
 ## Precision fence
 

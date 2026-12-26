@@ -9,6 +9,7 @@ import pytest
 from omega_x_weights.initialization import iter_tensor_bytes, tensor_seed
 from omega_x_weights.l4_layout import TensorSpec
 from omega_x_weights.streaming_safetensors import SafetensorsWriteError, write_safetensors
+from omega_x_weights.safetensors import inspect_safetensors
 from scripts.build_ox_l4_checkpoint import BuildBlocked, disk_preflight, plan_shards
 
 
@@ -49,6 +50,11 @@ def test_safetensors_header_offsets_and_atomic_no_overwrite(tmp_path: Path) -> N
     assert header["a"]["data_offsets"] == [0, 12]
     assert header["b"]["data_offsets"] == [12, 16]
     assert len(raw) >= 8 + header_size + 16
+
+    inspection = inspect_safetensors(target)
+    assert inspection["sha256"] == report["sha256"]
+    assert inspection["tensor_count"] == 2
+    assert inspection["status"] == "HEADER_VALIDATED_ONLY"
     with pytest.raises(FileExistsError):
         write_safetensors(target, [small_tensor("a", 1)], root_seed=1)
 

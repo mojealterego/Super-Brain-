@@ -49,6 +49,6 @@ def test_layout_writer_is_atomic_and_refuses_overwrite(tmp_path: Path) -> None:
     target = tmp_path / "layout.json"
     write_layout(layout, target)
     data = json.loads(target.read_text(encoding="utf-8"))
-    assert data["tensor_count"] == 416
+    assert data["tensor_count"] == 480
     with pytest.raises(FileExistsError):
         write_layout(layout, target)

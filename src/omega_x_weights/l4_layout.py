@@ -25,6 +25,7 @@ class TensorSpec:
     initializer: str
     signed_dale: bool
     inference_policy: str
+    counts_parameters: bool = True
 
     @property
     def numel(self) -> int:
@@ -93,6 +94,8 @@ class L4Layout:
             "raw_initialization_bytes": self.total_bytes,
             "raw_initialization_gib": self.total_bytes / (1024 ** 3),
             "tensor_count": len(self.tensors),
+            "parameter_tensor_count": sum(1 for tensor in self.tensors if tensor.counts_parameters),
+            "buffer_tensor_count": sum(1 for tensor in self.tensors if not tensor.counts_parameters),
             "tensors": [tensor.as_dict() for tensor in self.tensors],
         }
 
@@ -134,6 +137,7 @@ def _dale_tensors(prefix: str, module: str, d_model: int, n_e: int, n_i: int) ->
     return [
         TensorSpec(f"{prefix}.log_w_e", module, (d_model, n_e), "F32", "dale_log_exc", True, policy),
         TensorSpec(f"{prefix}.log_w_i", module, (d_model, n_i), "F32", "dale_log_inh", True, policy),
+        TensorSpec(f"{prefix}.scale_guard", module, (), "F32", "constant_1", False, "FP32", False),
     ]
 
 
@@ -162,7 +166,7 @@ def _peripheral_expert(prefix: str, module: str, d_model: int, hidden: int,
 
 
 def build_l4_layout(manifest: dict[str, Any], topology: L4Topology = L4Topology()) -> L4Layout:
-    """Derive 416 tensor specs and prove exact equality with the three PDF budgets.
+    """Derive 480 state tensors (416 parameters + 64 buffers) and prove exact equality with the three PDF budgets.
 
     L4B/C expert budget: 2*H*D + H*D + 4*H = H*(3*D+4).
     L4D expert budget: 2*H*D + H*D = 3*H*D.
@@ -229,7 +233,8 @@ def build_l4_layout(manifest: dict[str, Any], topology: L4Topology = L4Topology(
         if tensor.name in names:
             raise TensorLayoutError(f"duplicate tensor name {tensor.name}")
         names.add(tensor.name)
-        observed[tensor.module] += tensor.numel
+        if tensor.counts_parameters:
+            observed[tensor.module] += tensor.numel
     for name in modules:
         if observed[name] != budget[name]:
             raise TensorLayoutError(

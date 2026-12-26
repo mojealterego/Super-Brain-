@@ -88,7 +88,7 @@ The PDF's module budget table and implementation snippets expose sufficient arch
 - L4B/L4C dendritic expert: H(3D+4).
 - L4D SwiGLU expert: 3HD.
 - For D=4096, topology 4/36/24, and the exact module budgets, each equation yields H=294,912.
-- The L4 map contains 416 named tensor specifications and sums to 231,975,419,904 parameters.
+- The L4 map contains 480 state entries (416 parameter tensors plus 64 scale_guard buffers) and sums to 231,975,419,904 parameters.
 
 The PDF's later generic MoE class listing routes all 60 routed experts through one L23 expert class. That conflicts with the earlier module table and with the precision rule which confines TQ2_0 to peripheral L4D w1/w3. The implementation follows the exact three module budgets and keeps L4D as a distinct SwiGLU expert family.
 

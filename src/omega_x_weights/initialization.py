@@ -40,6 +40,7 @@ def _values(spec: TensorSpec, rng: np.random.Generator, count: int) -> np.ndarra
         "constant_minus_0_20": -0.20,
         "constant_0_60": 0.60,
         "constant_0_40": 0.40,
+        "constant_1": 1.0,
     }
     if spec.initializer in constants:
         return np.full(count, constants[spec.initializer], dtype=np.float32)

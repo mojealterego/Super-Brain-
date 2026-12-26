@@ -46,3 +46,7 @@ The OX-Ultra L4 tensor layout is being built from the PDF's exact 20-module para
 ## L4 initialization tooling
 
 The repository includes a PDF-derived L4 tensor map, deterministic block initializer, Safetensors shard writer and disk-preflighted checkpoint builder. Any generated checkpoint from this path is labelled INITIALIZED_NOT_TRAINED. It is an architecture-derived initialization artifact, not a pretrained or trained OX-Ultra checkpoint.
+
+## PyTorch L4 state model
+
+The L4 expert banks can be constructed on PyTorch's `meta` device to verify all 480 checkpoint state entries, tensor shapes and dtypes without allocating the full model. The `model` optional dependency installs PyTorch; initialization and Safetensors export remain a separate explicit build step.

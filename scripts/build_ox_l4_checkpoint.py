@@ -133,6 +133,21 @@ def build_checkpoint(
                 },
                 block_elements=block_elements,
             )
+            inspected = inspect_safetensors(staging / filename)
+            expected_tensors = {
+                spec.name: {"dtype": spec.dtype, "shape": list(spec.shape)}
+                for spec in specs
+            }
+            observed_tensors = {
+                name: {"dtype": value["dtype"], "shape": value["shape"]}
+                for name, value in inspected["tensors"].items()
+            }
+            if inspected["sha256"] != report["sha256"]:
+                raise BuildBlocked(f"{filename}: SHA-256 changed during read-back")
+            if observed_tensors != expected_tensors:
+                raise BuildBlocked(f"{filename}: Safetensors read-back header mismatch")
+            if int(inspected["tensor_count"]) != len(specs):
+                raise BuildBlocked(f"{filename}: tensor count mismatch after read-back")
             for spec in specs:
                 weights_map[spec.name] = filename
             total_file_bytes += int(report["bytes"])
@@ -190,6 +205,12 @@ def build_checkpoint(
 
         if destination.exists():
             raise BuildBlocked(f"checkpoint path appeared during build: {destination}")
+        if hasattr(os, "O_DIRECTORY"):
+            staging_fd = os.open(staging, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(staging_fd)
+            finally:
+                os.close(staging_fd)
         os.rename(staging, destination)
         if hasattr(os, "O_DIRECTORY"):
             directory_fd = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY)
