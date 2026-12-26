@@ -42,3 +42,7 @@ The committed OX-Ultra manifest defines parameter budgets and module-level const
 ## Architecture-derived initialization work
 
 The OX-Ultra L4 tensor layout is being built from the PDF's exact 20-module parameter contract. The first exported slice derives the full L4B/L4C/L4D names and shapes from integer budgets; it is not a trained or pretrained checkpoint. Raw initialization size and available storage are preflighted before any large shard write.
+
+## L4 initialization tooling
+
+The repository includes a PDF-derived L4 tensor map, deterministic block initializer, Safetensors shard writer and disk-preflighted checkpoint builder. Any generated checkpoint from this path is labelled INITIALIZED_NOT_TRAINED. It is an architecture-derived initialization artifact, not a pretrained or trained OX-Ultra checkpoint.

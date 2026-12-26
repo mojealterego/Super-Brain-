@@ -21,7 +21,9 @@ Wszystkie prace na repozytorium prowadzone są na `main`. Każdy punkt ma artefa
 - [ ] B3. Zbudować rzeczywisty `ox_20_modules_map.json` z tensor keys, shape, dtype, module, shard i numel.
   - [x] B3.1. Wyprowadzić dokładny L4B/L4C/L4D tensor layout z budżetów całkowitych; 416 tensorów i 64 ekspertów.
   - [x] B3.2. Dodać generator mapy kształtów, dtype, numel, polityki precyzji i atomowy eksport JSON.
-  - [ ] B3.3. Rozszerzyć mapę o pozostałe 17 makromodułów i pełny state_dict; nie oznaczać B3 jako kompletnego.
+  - [x] B3.3. Dodać deterministyczny generator inicjalizacji blokowej oraz strumieniowy zapis Safetensors z SHA-256.
+  - [x] B3.4. Dodać preflight miejsca na dysku, plan shardów, indeks tensorów i manifest stanu INITIALIZED_NOT_TRAINED.
+  - [ ] B3.5. Rozszerzyć mapę o pozostałe 17 makromodułów i pełny state_dict; nie oznaczać B3 jako kompletnego.
 - [ ] B4. Zweryfikować tokenizer, generation config, model config i wszystkie dodatkowe assety.
 - [ ] B5. Zweryfikować hash/provenance źródła i manifestu checkpointu.
 

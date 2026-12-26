@@ -67,3 +67,16 @@ Added a derived, exact tensor map for the three L4 modules:
 The PDF's later generic MoE listing routes all 60 experts through one L23 class; this conflicts with the exact module budgets and the L4D-only TQ2_0 fence. The implementation uses the separate 36 L4C L23 + 24 L4D SwiGLU groups. See `docs/OMEGA_X_L4_TENSOR_LAYOUT.md`.
 
 Tests for exact L4 budgets, tensor inventory, precision fences and atomic layout export were added. Execution against the GitHub main checkout is still pending; no PASS is claimed.
+
+
+## L4 initialization and Safetensors build tooling — 2026-12-26
+
+Added:
+- SHA-256 namespaced per-tensor deterministic seeds, independent block initialization, FP32 and round-to-nearest-even BF16 byte encoding.
+- Standard Safetensors writer with the 8-byte little-endian header length, padded JSON header, contiguous offsets, metadata, per-shard SHA-256, fsync and atomic no-overwrite publication.
+- L4 build CLI with layout-only export, dry-run, shard planner, 5%/minimum reserve disk preflight, exclusive build lock and atomic directory publication.
+- Per-checkpoint index, tensor-layout map, checkpoint manifest and shard checksums.
+
+All generated weight artifacts are explicitly marked INITIALIZED_NOT_TRAINED (`pretrained=false`, `trained=false`). The builder does not claim model training. The complete L4 slice requires approximately 576.18 GiB of raw BF16/F32 tensor storage before headers and the required reserve. Full shard writing has not been run on the constrained execution filesystem; the CLI must refuse to start if the preflight reserve cannot be met.
+
+Seven additional tests cover deterministic initialization, BF16/F32 byte counts, Safetensors offsets, duplicate rejection, shard boundaries and disk reserve. They are authored but have not yet been executed against the latest GitHub main checkout.

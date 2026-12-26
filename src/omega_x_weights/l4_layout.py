@@ -22,6 +22,7 @@ class TensorSpec:
     module: str
     shape: tuple[int, ...]
     dtype: str
+    initializer: str
     signed_dale: bool
     inference_policy: str
 
@@ -131,20 +132,20 @@ def _derive_hidden(target: int, expert_count: int, d_model: int, vectors: int) -
 def _dale_tensors(prefix: str, module: str, d_model: int, n_e: int, n_i: int) -> list[TensorSpec]:
     policy = "BIOMIX47_LOG26_OR_APPROVED_FP8"
     return [
-        TensorSpec(f"{prefix}.log_w_e", module, (d_model, n_e), "F32", True, policy),
-        TensorSpec(f"{prefix}.log_w_i", module, (d_model, n_i), "F32", True, policy),
+        TensorSpec(f"{prefix}.log_w_e", module, (d_model, n_e), "F32", "dale_log_exc", True, policy),
+        TensorSpec(f"{prefix}.log_w_i", module, (d_model, n_i), "F32", "dale_log_inh", True, policy),
     ]
 
 
 def _l23_expert(prefix: str, module: str, d_model: int, hidden: int,
                 n_e: int, n_i: int) -> list[TensorSpec]:
     values = [
-        TensorSpec(f"{prefix}.w_basal.weight", module, (hidden, d_model), "BF16", False, "FP8_OR_BF16_VALIDATED"),
-        TensorSpec(f"{prefix}.w_apical.weight", module, (hidden, d_model), "BF16", False, "FP8_OR_BF16_VALIDATED"),
-        TensorSpec(f"{prefix}.raw_theta", module, (hidden,), "F32", False, "FP32"),
-        TensorSpec(f"{prefix}.raw_width", module, (hidden,), "F32", False, "FP32"),
-        TensorSpec(f"{prefix}.gamma_aa", module, (hidden,), "F32", False, "FP32"),
-        TensorSpec(f"{prefix}.gamma_dcaap", module, (hidden,), "F32", False, "FP32"),
+        TensorSpec(f"{prefix}.w_basal.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "FP8_OR_BF16_VALIDATED"),
+        TensorSpec(f"{prefix}.w_apical.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "FP8_OR_BF16_VALIDATED"),
+        TensorSpec(f"{prefix}.raw_theta", module, (hidden,), "F32", "constant_0_95", False, "FP32"),
+        TensorSpec(f"{prefix}.raw_width", module, (hidden,), "F32", "constant_minus_0_20", False, "FP32"),
+        TensorSpec(f"{prefix}.gamma_aa", module, (hidden,), "F32", "constant_0_60", False, "FP32"),
+        TensorSpec(f"{prefix}.gamma_dcaap", module, (hidden,), "F32", "constant_0_40", False, "FP32"),
     ]
     values.extend(_dale_tensors(f"{prefix}.w_soma_dale", module, d_model, n_e, n_i))
     return values
@@ -153,8 +154,8 @@ def _l23_expert(prefix: str, module: str, d_model: int, hidden: int,
 def _peripheral_expert(prefix: str, module: str, d_model: int, hidden: int,
                        n_e: int, n_i: int) -> list[TensorSpec]:
     values = [
-        TensorSpec(f"{prefix}.w1.weight", module, (hidden, d_model), "BF16", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION"),
-        TensorSpec(f"{prefix}.w3.weight", module, (hidden, d_model), "BF16", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION"),
+        TensorSpec(f"{prefix}.w1.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION"),
+        TensorSpec(f"{prefix}.w3.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION"),
     ]
     values.extend(_dale_tensors(f"{prefix}.w2_Dale", module, d_model, n_e, n_i))
     return values

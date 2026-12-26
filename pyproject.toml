@@ -9,7 +9,7 @@ description = "Fail-closed OMEGA-X checkpoint inspection and integration gates"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
-dependencies = []
+dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 test = ["pytest>=8", "coverage[toml]>=7"]
