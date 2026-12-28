@@ -80,3 +80,12 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Sprawdzić wszystkie trzy dostarczone PDF-y pod kątem osadzonych załączników, obrazów stron i rzeczywistych payloadów Safetensors.
 - [x] Rozdzielić listing struktury katalogu, manifesty i SHA-256 od zawartości binarnej tensorów.
 - [ ] Pozyskać lub odzyskać oryginalne pliki shardów OX-Ultra, abliterated_l6e_cone.safetensors i proposed_deltas.safetensors; nie generować ich z samych nazw ani skrótów SHA-256.
+
+
+## B3.12. L2 integer-exact parameter budget audit
+- [x] Dodać wykonywalny audyt L2A Mamba-3 i L2C ATLAS-DeltaMemory na podstawie wszystkich warstw i biasów z listingów.
+- [x] Dodać fail-closed gate dla L2B, gdy PDF nie dostarcza pełnych kształtów tensorów.
+- [ ] B3.13. Uzgodnić budżet L2A z kodem ComplexMamba3SSM i konfiguracją d_state; nie zmieniać wymiarów automatycznie.
+- [ ] B3.14. Uzgodnić budżet L2C z klasą ATLASDeltaMemory i wyjaśnić różnicę w mag_gate/projekcjach.
+- [ ] B3.15. Dostarczyć kompletny tensor contract L2B_DINT_Attn (wszystkie projekcje, biasy, kształty i parametry trwałe).
+- [ ] B3.16. Dopiero po B3.13–B3.15 zbudować moduły L2 i checkpointy z exact state_dict/manifest agreement.

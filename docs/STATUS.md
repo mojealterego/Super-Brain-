@@ -127,3 +127,14 @@ Conclusion: the PDFs provide architecture, source snippets, parameter budgets, i
 ## GitHub Actions execution status for L1 commit
 
 Push workflow run 52239530278 for commit f62cc31ea419b12a7f52b5cc3764b13a6e9b59ee ended with failure. Both Python 3.11 and 3.12 jobs report zero steps and expose no downloadable logs. This is not a test result for the repository code; local execution of the exact committed checkout remains unconfirmed.
+
+
+## L2 source-contract budget gate — 2026-12-28
+
+The PDF budget table and implementation listings disagree for L2A and L2C. An executable fail-closed auditor was added at src/omega_x_weights/l2_budget_audit.py with tests at tests/test_l2_budget_audit.py.
+
+- L2A Mamba-3: configured d_state=256 yields 172,000,256 parameters per layer and 6,192,009,216 across 36 layers; manifest budget is 5,287,827,456. Delta +904,181,760 (+17.099%). The code default d_state=128 still yields 6,116,493,312, delta +828,665,856.
+- L2C ATLAS-DeltaMemory: source class yields 50,597,952 per layer and 1,214,350,848 across 24 layers; manifest budget is 887,198,208. Delta +327,152,640 (+36.875%).
+- L2B DINT: table gives 12 layers, 64 heads and 1,208,209,152 parameters, but the available source does not expose a complete class/tensor-shape contract. Parameter count is unknown, not zero.
+
+Thirteen audit tests passed locally against the exact l2_budget_audit.py source committed in this change. L2 module implementation/checkpoint generation remains blocked until source contracts are reconciled. The guard deliberately does not resize layers or projections to force manifest agreement.

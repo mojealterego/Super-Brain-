@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import pytest
+
+from omega_x_weights.l2_budget_audit import (
+    L2BudgetAuditError,
+    audit_atlas_delta_memory,
+    audit_dint_source_coverage,
+    audit_l2_contract,
+    audit_mamba3,
+    atlas_delta_memory_layer_parameter_breakdown,
+    mamba3_layer_parameter_breakdown,
+)
+
+
+def test_mamba3_configured_d_state_256_exactly_exposes_manifest_mismatch() -> None:
+    report = audit_mamba3()
+    assert report["configured_per_layer"] == 172_000_256
+    assert report["configured_source_parameters"] == 6_192_009_216
+    assert report["manifest_parameters"] == 5_287_827_456
+    assert report["configured_delta_parameters"] == 904_181_760
+    assert report["configured_matches_manifest"] is False
+    assert report["status"] == "BLOCKED_BUDGET_MISMATCH"
+
+
+def test_mamba3_code_default_128_does_not_resolve_mismatch() -> None:
+    report = audit_mamba3()
+    assert report["code_default_per_layer"] == 169_902_592
+    assert report["code_default_source_parameters"] == 6_116_493_312
+    assert report["code_default_delta_parameters"] == 828_665_856
+    assert report["code_default_matches_manifest"] is False
+
+
+def test_mamba3_dale_split_accounts_for_all_output_parameters() -> None:
+    report = mamba3_layer_parameter_breakdown(d_model=4096, d_state=256)
+    assert report["out_dale_log_w_e"] == 26_845_184
+    assert report["out_dale_log_w_i"] == 6_709_248
+    assert report["out_dale"] == 33_554_432
+    assert report["out_dale_scale_guard_buffers"] == 0
+
+
+def test_atlas_exact_code_shapes_expose_manifest_mismatch() -> None:
+    report = audit_atlas_delta_memory()
+    assert report["source_per_layer"] == 50_597_952
+    assert report["source_parameters"] == 1_214_350_848
+    assert report["manifest_parameters"] == 887_198_208
+    assert report["delta_parameters"] == 327_152_640
+    assert report["matches_manifest"] is False
+    assert report["status"] == "BLOCKED_BUDGET_MISMATCH"
+
+
+def test_atlas_layer_shapes_match_source_code_defaults() -> None:
+    report = atlas_delta_memory_layer_parameter_breakdown()
+    assert report["d_mem"] == 2048
+    assert report["n_heads"] == 32
+    assert report["effective_head_dim"] == 64
+    assert report["q_proj"] == 8_388_608
+    assert report["mag_gate"] == 16_781_312
+
+
+def test_dint_is_blocked_without_fabricating_missing_shapes() -> None:
+    report = audit_dint_source_coverage()
+    assert report.status == "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT"
+    assert report.source_parameters is None
+    assert report.matches_manifest is None
+    assert report.details["heads"] == 64
+
+
+def test_l2_aggregate_fails_closed() -> None:
+    report = audit_l2_contract()
+    assert report["status"] == "BLOCKED"
+    assert report["all_modules_implementable_without_source_changes"] is False
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"d_model": 0},
+        {"configured_d_state": 0},
+        {"layers": 0},
+        {"manifest_parameters": -1},
+        {"d_model": True},
+    ],
+)
+def test_mamba_budget_audit_rejects_invalid_dimensions(kwargs) -> None:
+    with pytest.raises(L2BudgetAuditError):
+        audit_mamba3(**kwargs)
+
+
+def test_atlas_budget_audit_rejects_invalid_dimensions() -> None:
+    with pytest.raises(L2BudgetAuditError):
+        audit_atlas_delta_memory(d_model=0)

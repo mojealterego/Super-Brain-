@@ -116,3 +116,12 @@ The 94-page source PDF (OMEGA-X UNIFIED Abliterated (2) (1).pdf) includes a samp
 A direct container inspection of all three supplied PDFs found zero embedded file attachments and zero embedded raster page images. Extracted text contains no Safetensors data_offsets/header blocks, no Base64 payloads, and no tensor value dump. The 64-character hexadecimal strings are integrity digests in the provenance example; a digest cannot reconstruct its source file.
 
 Therefore the documents describe the expected weight-package layout and provide architectural source material, but they do not carry the original model shard bytes or the named L6E/delta Safetensors files. This is a hard provenance boundary: generated deterministic initialization weights are not original or pretrained OX weights.
+
+
+## 9. L2 source-code and budget reconciliation
+
+The OX-Ultra table specifies L2A with 36 layers and 5,287,827,456 parameters, while the YAML sets d_state=256 and the ComplexMamba3SSM listing defines d_inner=2*d_model, the listed Linear projections and BalancedDaleLinear output. Counting all trainable tensors gives 172,000,256 parameters per layer and 6,192,009,216 total (+904,181,760 vs table). The Python constructor default d_state=128 produces 6,116,493,312, which still exceeds the table.
+
+The ATLASDeltaMemory listing gives d_mem=2048, n_heads=32 for d_model=4096/head_dim=64, plus q/k/v/o, alpha_g, beta_g and mag_gate. Those definitions yield 50,597,952 per layer and 1,214,350,848 over 24 layers, compared with the table's 887,198,208.
+
+The DINT table declares 12 layers, 64 heads and 1,208,209,152 parameters, but the extracted source listings do not provide all DINT projection definitions and tensor shapes. Its exact state_dict budget cannot be inferred. L2 checkpoint construction must remain blocked until these source contracts agree.

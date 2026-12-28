@@ -1,0 +1,222 @@
+"""Integer-exact parameter budget audits for PDF-derived OMEGA-X L2 modules.
+
+This module never resizes an architecture to fit a manifest. A mismatch is a
+blocking result and must be resolved at the source-contract level.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Any
+
+
+class L2BudgetAuditError(ValueError):
+    """Raised when source dimensions or manifest budgets are invalid."""
+
+
+def _positive_int(value: Any, field: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise L2BudgetAuditError(f"{field} must be a positive integer")
+    return value
+
+
+def _linear_parameters(in_features: int, out_features: int, bias: bool = True) -> int:
+    return in_features * out_features + (out_features if bias else 0)
+
+
+@dataclass(frozen=True, slots=True)
+class ModuleBudgetAudit:
+    module: str
+    layers: int
+    manifest_parameters: int
+    source_parameters: int | None
+    delta_parameters: int | None
+    matches_manifest: bool | None
+    status: str
+    details: dict[str, int | str | bool | None]
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def mamba3_layer_parameter_breakdown(
+    d_model: int = 4096,
+    d_state: int = 256,
+    e_fraction: float = 0.80,
+) -> dict[str, int]:
+    """Count every trainable tensor in the PDF's ComplexMamba3SSM listing."""
+    d_model = _positive_int(d_model, "d_model")
+    d_state = _positive_int(d_state, "d_state")
+    if isinstance(e_fraction, bool) or not isinstance(e_fraction, (int, float)):
+        raise L2BudgetAuditError("e_fraction must be numeric")
+    if not 0.0 < float(e_fraction) < 1.0:
+        raise L2BudgetAuditError("e_fraction must be strictly between zero and one")
+
+    d_inner = 2 * d_model
+    n_e = max(1, int(round(float(e_fraction) * d_inner)))
+    n_i = max(1, d_inner - n_e)
+
+    result = {
+        "in_proj": _linear_parameters(d_model, d_inner * 2, bias=False),
+        "dt_proj": _linear_parameters(d_inner + 2, d_inner, bias=True),
+        "b_proj": _linear_parameters(d_inner, d_state, bias=True),
+        "c_proj": _linear_parameters(d_inner, d_state, bias=True),
+        "log_tau": d_state,
+        "omega": d_state,
+        "d_skip": d_inner,
+        "out_dale_log_w_e": d_model * n_e,
+        "out_dale_log_w_i": d_model * n_i,
+        "out_dale_scale_guard_buffers": 0,
+    }
+    result["out_dale"] = result["out_dale_log_w_e"] + result["out_dale_log_w_i"]
+    result["total_per_layer"] = sum(
+        value for key, value in result.items()
+        if key not in {
+            "out_dale_log_w_e",
+            "out_dale_log_w_i",
+            "out_dale_scale_guard_buffers",
+            "out_dale",
+            "total_per_layer",
+        }
+    ) + result["out_dale"]
+    return result
+
+
+def audit_mamba3(
+    manifest_parameters: int = 5_287_827_456,
+    layers: int = 36,
+    d_model: int = 4096,
+    configured_d_state: int = 256,
+    code_default_d_state: int = 128,
+) -> dict[str, Any]:
+    manifest_parameters = _positive_int(manifest_parameters, "manifest_parameters")
+    layers = _positive_int(layers, "layers")
+    configured_d_state = _positive_int(configured_d_state, "configured_d_state")
+    code_default_d_state = _positive_int(code_default_d_state, "code_default_d_state")
+    d_model = _positive_int(d_model, "d_model")
+
+    configured = mamba3_layer_parameter_breakdown(d_model, configured_d_state)
+    default = mamba3_layer_parameter_breakdown(d_model, code_default_d_state)
+    configured_total = configured["total_per_layer"] * layers
+    default_total = default["total_per_layer"] * layers
+    return {
+        "module": "L2A_SSM_Mamba3",
+        "layers": layers,
+        "manifest_parameters": manifest_parameters,
+        "configured_d_state": configured_d_state,
+        "code_default_d_state": code_default_d_state,
+        "configured_per_layer": configured["total_per_layer"],
+        "configured_source_parameters": configured_total,
+        "configured_delta_parameters": configured_total - manifest_parameters,
+        "configured_matches_manifest": configured_total == manifest_parameters,
+        "code_default_per_layer": default["total_per_layer"],
+        "code_default_source_parameters": default_total,
+        "code_default_delta_parameters": default_total - manifest_parameters,
+        "code_default_matches_manifest": default_total == manifest_parameters,
+        "configured_breakdown": configured,
+        "code_default_breakdown": default,
+        "status": "PASS" if configured_total == manifest_parameters else "BLOCKED_BUDGET_MISMATCH",
+    }
+
+
+def atlas_delta_memory_layer_parameter_breakdown(
+    d_model: int = 4096,
+    head_dim: int = 64,
+) -> dict[str, int]:
+    """Count every trainable tensor in the PDF's ATLASDeltaMemory listing."""
+    d_model = _positive_int(d_model, "d_model")
+    head_dim = _positive_int(head_dim, "head_dim")
+    d_mem = max(head_dim, d_model // 2)
+    n_heads = max(1, d_mem // head_dim)
+    effective_head_dim = d_mem // n_heads
+
+    result = {
+        "q_proj": _linear_parameters(d_model, d_mem, bias=False),
+        "k_proj": _linear_parameters(d_model, d_mem, bias=False),
+        "v_proj": _linear_parameters(d_model, d_mem, bias=False),
+        "o_proj": _linear_parameters(d_mem, d_model, bias=False),
+        "alpha_g": _linear_parameters(d_model, n_heads, bias=True),
+        "beta_g": _linear_parameters(d_model, n_heads, bias=True),
+        "mag_gate": _linear_parameters(d_model, d_model, bias=True),
+        "d_mem": d_mem,
+        "n_heads": n_heads,
+        "effective_head_dim": effective_head_dim,
+    }
+    result["total_per_layer"] = sum(
+        result[key] for key in (
+            "q_proj", "k_proj", "v_proj", "o_proj",
+            "alpha_g", "beta_g", "mag_gate",
+        )
+    )
+    return result
+
+
+def audit_atlas_delta_memory(
+    manifest_parameters: int = 887_198_208,
+    layers: int = 24,
+    d_model: int = 4096,
+    head_dim: int = 64,
+) -> dict[str, Any]:
+    manifest_parameters = _positive_int(manifest_parameters, "manifest_parameters")
+    layers = _positive_int(layers, "layers")
+    breakdown = atlas_delta_memory_layer_parameter_breakdown(d_model, head_dim)
+    source_total = breakdown["total_per_layer"] * layers
+    return {
+        "module": "L2C_ATLAS_DeltaMem",
+        "layers": layers,
+        "manifest_parameters": manifest_parameters,
+        "source_per_layer": breakdown["total_per_layer"],
+        "source_parameters": source_total,
+        "delta_parameters": source_total - manifest_parameters,
+        "matches_manifest": source_total == manifest_parameters,
+        "breakdown": breakdown,
+        "status": "PASS" if source_total == manifest_parameters else "BLOCKED_BUDGET_MISMATCH",
+    }
+
+
+def audit_dint_source_coverage(
+    manifest_parameters: int = 1_208_209_152,
+    layers: int = 12,
+    heads: int = 64,
+) -> ModuleBudgetAudit:
+    """Represent the source gap explicitly; do not infer missing DINT projections."""
+    manifest_parameters = _positive_int(manifest_parameters, "manifest_parameters")
+    layers = _positive_int(layers, "layers")
+    heads = _positive_int(heads, "heads")
+    return ModuleBudgetAudit(
+        module="L2B_DINT_Attn",
+        layers=layers,
+        manifest_parameters=manifest_parameters,
+        source_parameters=None,
+        delta_parameters=None,
+        matches_manifest=None,
+        status="BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
+        details={
+            "heads": heads,
+            "source_lists_legendre_and_hcp": True,
+            "complete_pytorch_class_listing_found": False,
+            "reason": "The PDF gives the module role, layer count, head count and budget, "
+                      "but not enough projection definitions and tensor shapes to count "
+                      "the module state_dict exactly.",
+        },
+    )
+
+
+def audit_l2_contract() -> dict[str, Any]:
+    mamba = audit_mamba3()
+    dint = audit_dint_source_coverage()
+    atlas = audit_atlas_delta_memory()
+    statuses = (mamba["status"], dint.status, atlas["status"])
+    return {
+        "schema_version": "1.0.0",
+        "model": "OX-Ultra",
+        "source_dimensions": {"d_model": 4096, "l2_layers": 72},
+        "modules": {
+            "L2A": mamba,
+            "L2B": dint.as_dict(),
+            "L2C": atlas,
+        },
+        "all_modules_implementable_without_source_changes": all(
+            status == "PASS" for status in statuses
+        ),
+        "status": "PASS" if all(status == "PASS" for status in statuses) else "BLOCKED",
+    }
