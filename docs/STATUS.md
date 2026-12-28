@@ -149,3 +149,8 @@ Added src/omega_x_weights/architecture_budget_audit.py and tests/test_architectu
 - L2A, L2B and L2C retain their previously documented budget/source blockers.
 
 Eighteen tests passed locally for the L0B/L3 audit using a local fixture for the already-separately-tested L2 audit interface. The exact L2 audit suite previously passed 13/13 against the committed L2 audit implementation. The combined suite on an exact GitHub checkout is not yet confirmed. No module weights or checkpoint are generated while the source and table budgets disagree.
+
+
+## L4A router source-contract gate — 2026-12-28
+
+The PDF table assigns L4A_SN_Router_DejaVu 48 layers and 44,074,896 parameters. The available implementation source only provides a NumPy DejaVuSparsityRouter (u_pred/v_pred arrays, constructor rank default 32) and a separate router Linear(d_model,n_routed) within SalienceRichClubMoE. It does not define the complete 48-layer NE/anatomical temperature and DejaVu tensor contract. The count remains unknown, not zero. The combined architecture audit marks L4A BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT.

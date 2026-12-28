@@ -41,3 +41,12 @@ Total: 35,877,633 per layer; 430,531,596 across 12 layers. The source-derived to
 ## Decision
 
 L0B and L3 checkpoint generation remains blocked until source classes and the integer budget table agree. The audit is implemented in architecture_budget_audit.py and covered by tests. It imports the existing L2 audit rather than duplicating L2 budget values. No architecture dimensions are altered to fit the manifest.
+
+
+## L4A — Salience Router and DejaVu
+
+The OX-Ultra table assigns 48 layers and 44,074,896 parameters, and describes NE/anatomical temperature control plus DejaVu predictors with rank 64.
+
+The PDF code listing provides DejaVuSparsityRouter with NumPy arrays u_pred and v_pred. It also provides a router Linear(d_model, n_routed) inside SalienceRichClubMoE. It does not expose a complete 48-layer L4A class tying together routing logits, NE/anatomical temperature projections and DejaVu predictor tensors with exact shapes. The DejaVu class is a NumPy helper, not a torch.nn.Module, and its constructor default rank is 32 while the table states rank 64.
+
+Therefore source parameter count is UNKNOWN. The audit marks L4A as BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT; it does not treat NumPy predictor arrays as registered trainable parameters or guess their per-layer repetition.

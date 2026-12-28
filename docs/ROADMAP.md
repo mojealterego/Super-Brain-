@@ -98,3 +98,10 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [ ] B3.18. Uzgodnić budżet L0B 16 793 600 z listingiem klasy SensoryGTFrontend (68 239 360).
 - [ ] B3.19. Uzgodnić budżet L3 262 388 760 z listingiem LowRankKuramotoCTMSheaf (430 531 596).
 - [ ] B3.20. Dopiero po uzgodnieniu źródeł rozpocząć budowę L0B/L2/L3 tensor layouts i checkpointów.
+
+
+## B3.21. L4A router source contract
+- [x] Udokumentować dostępny DejaVuSparsityRouter (NumPy) i fragment routera SalienceRichClubMoE.
+- [x] Dodać L4A jako BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT w zbiorczym audycie.
+- [ ] B3.22. Uzyskać kompletną definicję 48-warstwowego L4A: projekcje NE/anatomii, logits routera, wymiary DejaVu i przypisanie parametrów.
+- [ ] B3.23. Zweryfikować 44 074 896 parametrów w L4A na podstawie dokładnego state_dict; dopiero potem builder.

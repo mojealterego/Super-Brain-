@@ -7,6 +7,7 @@ from omega_x_weights.architecture_budget_audit import (
     audit_complete_known_source_contracts,
     audit_l0b_sensory_gt,
     audit_l3_kuramoto_ctm_sheaf,
+    audit_l4a_source_coverage,
 )
 
 
@@ -90,8 +91,20 @@ def test_l3_rejects_invalid_dimensions(kwargs) -> None:
         audit_l3_kuramoto_ctm_sheaf(**kwargs)
 
 
+def test_l4a_is_blocked_without_complete_router_tensor_shapes() -> None:
+    report = audit_l4a_source_coverage()
+    assert report.module == "L4A_SN_Router_DejaVu"
+    assert report.manifest_parameters == 44_074_896
+    assert report.source_parameters_total is None
+    assert report.matches_manifest is None
+    assert report.status == "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT"
+    assert report.breakdown["dejavu_predictor_rank"] == 64
+    assert report.breakdown["dejavu_predictor_is_numpy_array"] is True
+
+
 def test_combined_contract_audit_is_fail_closed() -> None:
     report = audit_complete_known_source_contracts()
     assert report["status"] == "BLOCKED"
     assert report["all_known_contracts_pass"] is False
     assert report["audits"]["L2B"]["source_parameters"] is None
+    assert report["audits"]["L4A"]["source_parameters_total"] is None

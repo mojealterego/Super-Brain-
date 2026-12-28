@@ -134,3 +134,8 @@ The PDF SensoryGTFrontend class defines the HCP QR basis as a buffer, harm_proj 
 The PDF LowRankKuramotoCTMSheaf class exposes drive, omega, sync_u, sync_out, sheaf_send, sheaf_recv and cert_head. Using table dimensions N_osc=256, CTM rank=48 and 12 layers produces 35,877,633 parameters per layer and 430,531,596 total. The table assigns 262,388,760; delta +168,142,836. The Python class defaults N_osc=64/rank=32 are not used in this table-aligned audit.
 
 Neither module should receive a generated checkpoint until its source class and budget row are reconciled.
+
+
+## 11. L4A router and DejaVu source coverage
+
+The module budget table specifies 48 L4A layers, 44,074,896 parameters and DejaVu predictor rank 64. The extracted code defines a NumPy DejaVuSparsityRouter with u_pred and v_pred, default rank 32, plus a router Linear(d_model,n_routed) in SalienceRichClubMoE. It does not provide complete per-layer NE/anatomical temperature projections and predictor tensor shapes. No exact L4A state_dict count can be derived. The source budget auditor now reports an explicit incomplete-contract blocker.

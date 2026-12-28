@@ -60,7 +60,6 @@ def audit_l0b_sensory_gt(
     if d % attention_heads:
         raise ArchitectureAuditError("d_model must be divisible by MultiheadAttention head count")
 
-    # MultiheadAttention with embed_dim=kdim=vdim=d, bias enabled, output projection enabled.
     mha = 4 * d * d + 4 * d
     parts = {
         "sensor_graph_attn": mha,
@@ -124,16 +123,47 @@ def audit_l3_kuramoto_ctm_sheaf(
     )
 
 
+def audit_l4a_source_coverage(
+    manifest_parameters: int = 44_074_896,
+    layers: int = 48,
+    dejavu_rank: int = 64,
+) -> BudgetAudit:
+    """Fail closed: available PDF code does not define the complete L4A tensor contract."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    layer_count = _positive_int(layers, "layers")
+    rank = _positive_int(dejavu_rank, "dejavu_rank")
+    return BudgetAudit(
+        module="L4A_SN_Router_DejaVu",
+        layers=layer_count,
+        manifest_parameters=target,
+        source_parameters_per_layer=None,
+        source_parameters_total=None,
+        delta_parameters=None,
+        matches_manifest=None,
+        status="BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
+        breakdown={
+            "dejavu_predictor_rank": rank,
+            "dejavu_predictor_is_numpy_array": True,
+            "complete_48_layer_router_class_found": False,
+            "reason": "The PDF lists a NumPy DejaVuSparsityRouter with u_pred and v_pred "
+                      "but does not provide complete trainable per-layer tensor shapes "
+                      "for the L4A router and NE/anatomical temperature path.",
+        },
+    )
+
+
 def audit_complete_known_source_contracts() -> dict[str, Any]:
     l0b = audit_l0b_sensory_gt()
     l2_modules = audit_l2_contract()["modules"]
     l3 = audit_l3_kuramoto_ctm_sheaf()
+    l4a = audit_l4a_source_coverage()
     audits = {
         "L0B": l0b.as_dict(),
         "L2A": l2_modules["L2A"],
         "L2B": l2_modules["L2B"],
         "L2C": l2_modules["L2C"],
         "L3": l3.as_dict(),
+        "L4A": l4a.as_dict(),
     }
     passed = all(item["status"] == "PASS" for item in audits.values())
     return {
