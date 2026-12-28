@@ -25,6 +25,10 @@ Wszystkie prace na repozytorium prowadzone są na `main`. Każdy punkt ma artefa
   - [x] B3.4. Dodać preflight miejsca na dysku, plan shardów, indeks tensorów i manifest stanu INITIALIZED_NOT_TRAINED.
   - [ ] B3.5. Rozszerzyć mapę o pozostałe 17 makromodułów i pełny state_dict; nie oznaczać B3 jako kompletnego.
   - [ ] B3.6. Wykonać testy L4 meta-modelu, walidację pełnego state_dict i odczyt próbnych shardów na runnerze.
+  - [x] B3.7. Odtworzyć dokładny L1_Neuromod tensor map: 148 wpisów, 8 395 268 parametrów, 4096/48/rank-16/hidden-512.
+  - [x] B3.8. Dodać namespaced PyTorch L1 state model oraz walidację kluczy, kształtów i FP32 bez alokacji przez meta device.
+  - [x] B3.9. Dodać generator F32 Safetensors dla L1 z inicjalizacją Linear uniform, manifestem, indeksem, hash read-back i blokadą no-overwrite.
+  - [ ] B3.10. Wykonać pełny build 33 581 072 bajtów na docelowym środowisku i zachować wynik artefaktu; INITIALIZED_NOT_TRAINED nie oznacza oryginalnych ani wytrenowanych wag.
 - [ ] B4. Zweryfikować tokenizer, generation config, model config i wszystkie dodatkowe assety.
 - [ ] B5. Zweryfikować hash/provenance źródła i manifestu checkpointu.
 

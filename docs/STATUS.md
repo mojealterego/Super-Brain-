@@ -83,3 +83,24 @@ Seven additional tests cover deterministic initialization, BF16/F32 byte counts,
 
 
 The PyTorch L4 state model and its meta-device tests have been added. They remain pending execution; do not treat the meta shape-check as a real allocation, trained checkpoint or inference run.
+
+
+## L1 neuromodulator tensor reconstruction — 2026-12-28
+
+The source implementation listing defines a four-channel DA/NE/ACh/5-HT controller. The controller uses a trunk of Linear(4098, 512), SiLU, Linear(512, 4), and rank-16 low-rank FiLM projections for each of 48 layers.
+
+The derived L1 inventory contains:
+- 4 trunk parameter tensors.
+- 3 weight tensors per transformer layer × 48 layers.
+- 148 tensors total, all FP32 master parameters.
+- 8,395,268 parameters exactly, matching the L1_Neuromod manifest budget.
+- 33,581,072 raw tensor bytes; BF16 is the declared inference target.
+
+Added source:
+- l1_layout.py: integer-exact 148-entry tensor map and atomic JSON export.
+- l1_neuromod.py: PyTorch implementation with explicit input checks, state_dict key/shape validation and meta-device construction.
+- initialization.py: deterministic per-tensor linear-uniform initialization with explicit fan_in; the bound matches PyTorch Linear's default uniform range.
+- build_l1_neuromod_checkpoint.py: disk preflight, exclusive lock, staging directory, Safetensors writer, header/offset/shape/dtype read-back, SHA-256 comparison, index and checkpoint manifest.
+- Unit and checkpoint-builder tests.
+
+The build path marks every generated checkpoint INITIALIZED_NOT_TRAINED with pretrained=false and trained=false. It is not evidence that the original OMEGA-X checkpoint payload was recovered, nor that L1 has been trained. Full-size build execution remains B3.10 OPEN until its actual command output and artifact hash are recorded.

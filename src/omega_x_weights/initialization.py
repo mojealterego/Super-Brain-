@@ -30,6 +30,16 @@ def _values(spec: TensorSpec, rng: np.random.Generator, count: int) -> np.ndarra
     if spec.initializer == "kaiming_normal":
         fan_in = spec.shape[-1]
         return rng.normal(0.0, math.sqrt(2.0 / fan_in), size=count).astype(np.float32)
+    if spec.initializer == "linear_uniform":
+        fan_in = spec.initializer_fan_in
+        if fan_in is None:
+            if not spec.shape:
+                raise InitializationError(f"{spec.name}: linear_uniform requires initializer_fan_in")
+            fan_in = spec.shape[-1]
+        if isinstance(fan_in, bool) or not isinstance(fan_in, int) or fan_in <= 0:
+            raise InitializationError(f"{spec.name}: initializer_fan_in must be positive")
+        bound = 1.0 / math.sqrt(fan_in)
+        return rng.uniform(-bound, bound, size=count).astype(np.float32)
     if spec.initializer == "dale_log_exc":
         return rng.normal(0.0, 0.9355, size=count).astype(np.float32)
     if spec.initializer == "dale_log_inh":

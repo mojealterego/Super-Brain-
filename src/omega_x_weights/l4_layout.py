@@ -26,6 +26,7 @@ class TensorSpec:
     signed_dale: bool
     inference_policy: str
     counts_parameters: bool = True
+    initializer_fan_in: int | None = None
 
     @property
     def numel(self) -> int:

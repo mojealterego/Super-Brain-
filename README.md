@@ -50,3 +50,7 @@ The repository includes a PDF-derived L4 tensor map, deterministic block initial
 ## PyTorch L4 state model
 
 The L4 expert banks can be constructed on PyTorch's `meta` device to verify all 480 checkpoint state entries, tensor shapes and dtypes without allocating the full model. The `model` optional dependency installs PyTorch; initialization and Safetensors export remain a separate explicit build step.
+
+## L1 neuromodulator initialization
+
+The L1 source-defined DA/NE/ACh/5-HT controller now has an exact 148-tensor layout, a PyTorch state model and a deterministic FP32 Safetensors builder. The builder verifies the generated header, tensor offsets, shapes, dtypes and SHA-256 before atomically publishing a checkpoint. Generated files are marked INITIALIZED_NOT_TRAINED and are not represented as original pretrained OMEGA-X weights. See the L1 checkpoint engineering note and docs/STATUS.md.

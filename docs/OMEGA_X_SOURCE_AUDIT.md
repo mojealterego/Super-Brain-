@@ -93,3 +93,17 @@ The PDF's module budget table and implementation snippets expose sufficient arch
 The PDF's later generic MoE class listing routes all 60 routed experts through one L23 expert class. That conflicts with the earlier module table and with the precision rule which confines TQ2_0 to peripheral L4D w1/w3. The implementation follows the exact three module budgets and keeps L4D as a distinct SwiGLU expert family.
 
 This map is a source-derived tensor contract. Its BF16/F32 raw initialization estimate is approximately 576.18 GiB for L4 alone. No full-sized tensor bytes have been written and no pretrained/trained status is implied.
+
+
+## 7. L1_Neuromod reconstruction
+
+The source module listing and code identify a four-channel controller (DA, NE, ACh, 5-HT), trunk width max(64, d_model/8), rank-16 per-layer FiLM, and 48 layers in the OX-Ultra manifest. The source code uses Linear(d_model+2, hidden), SiLU, Linear(hidden, 4), then three bias-free projections per layer: d_model→rank, rank→d_model and 4→rank.
+
+For d_model=4096, hidden=512, rank=16 and 48 layers, the exact parameter equation is:
+
+- Trunk: 512×4098 + 512 + 4×512 + 4 = 2,100,740.
+- Per-layer FiLM: 16×4096 + 4096×16 + 16×4 = 131,136.
+- 48-layer FiLM: 6,294,528.
+- Total: 8,395,268 parameters, 148 tensors and 33,581,072 raw FP32 bytes.
+
+The repository now implements this module and an initialization-only checkpoint path. The PyTorch Linear default bound is represented explicitly as ±1/sqrt(fan_in), including correct fan_in on bias tensors. The checkpoint writer performs a complete Safetensors header/offset read-back and SHA-256 comparison. This code generates deterministic initial values; it does not recover source-trained values and it does not establish that a binary checkpoint was embedded in the PDFs.

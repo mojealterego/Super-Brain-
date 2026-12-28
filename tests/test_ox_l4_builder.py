@@ -81,3 +81,18 @@ def test_disk_preflight_keeps_reserve() -> None:
     assert result["needed_free_bytes"] == 1100
     assert result["sufficient"] is False
     assert disk_preflight(1000, 2000, 100)["sufficient"] is True
+
+
+def test_linear_uniform_initializer_uses_explicit_fan_in_bound() -> None:
+    spec = TensorSpec(
+        name="bias",
+        module="test",
+        shape=(8,),
+        dtype="F32",
+        initializer="linear_uniform",
+        signed_dale=False,
+        inference_policy="FP32",
+        initializer_fan_in=16,
+    )
+    values = struct.unpack("<8f", b"".join(iter_tensor_bytes(spec, 21, block_elements=3)))
+    assert all(-0.25 <= value <= 0.25 for value in values)
