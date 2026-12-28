@@ -8,6 +8,7 @@ from omega_x_weights.architecture_budget_audit import (
     audit_l0b_sensory_gt,
     audit_l3_kuramoto_ctm_sheaf,
     audit_l4a_source_coverage,
+    audit_l5_vjepa21,
 )
 
 
@@ -102,9 +103,35 @@ def test_l4a_is_blocked_without_complete_router_tensor_shapes() -> None:
     assert report.breakdown["dejavu_predictor_is_numpy_array"] is True
 
 
+def test_l5_counts_all_vjepa21_trainable_tensors_and_excludes_buffer() -> None:
+    report = audit_l5_vjepa21()
+    assert report.breakdown == {
+        "dense_pred_rms_norm": 4_096,
+        "dense_pred_linear_1": 16_781_312,
+        "dense_pred_linear_2": 16_781_312,
+        "flow_vel_linear_1": 33_628_160,
+        "flow_vel_linear_2": 16_781_312,
+        "leace_proj_buffer": 0,
+    }
+    assert report.source_parameters_total == 83_976_192
+    assert report.manifest_parameters == 533_912_720
+    assert report.delta_parameters == -449_936_528
+    assert report.status == "BLOCKED_BUDGET_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"manifest_parameters": 0}, {"d_model": 0}, {"act_dim": False}],
+)
+def test_l5_rejects_invalid_dimensions(kwargs) -> None:
+    with pytest.raises(ArchitectureAuditError):
+        audit_l5_vjepa21(**kwargs)
+
+
 def test_combined_contract_audit_is_fail_closed() -> None:
     report = audit_complete_known_source_contracts()
     assert report["status"] == "BLOCKED"
     assert report["all_known_contracts_pass"] is False
     assert report["audits"]["L2B"]["source_parameters"] is None
     assert report["audits"]["L4A"]["source_parameters_total"] is None
+    assert report["audits"]["L5"]["source_parameters_total"] == 83_976_192

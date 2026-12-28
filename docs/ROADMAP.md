@@ -105,3 +105,10 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać L4A jako BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT w zbiorczym audycie.
 - [ ] B3.22. Uzyskać kompletną definicję 48-warstwowego L4A: projekcje NE/anatomii, logits routera, wymiary DejaVu i przypisanie parametrów.
 - [ ] B3.23. Zweryfikować 44 074 896 parametrów w L4A na podstawie dokładnego state_dict; dopiero potem builder.
+
+
+## B3.24. L5 V-JEPA 2.1 source-to-budget audit
+- [x] Policzyć wszystkie parametry klasy VJEPA21WorldModel z listingu PDF, z wyłączeniem bufora LEACE.
+- [x] Dodać L5 do zbiorczego audytora i testów.
+- [ ] B3.25. Wyjaśnić brakujące 449 936 528 parametrów między klasą L5 (83 976 192) a tabelą (533 912 720).
+- [ ] B3.26. Potwierdzić, czy tabela obejmuje teacher/encoder albo inne komponenty spoza listingu klasy; nie dopisywać ich bez źródła.

@@ -152,11 +152,44 @@ def audit_l4a_source_coverage(
     )
 
 
+def audit_l5_vjepa21(
+    manifest_parameters: int = 533_912_720,
+    d_model: int = 4096,
+    act_dim: int = 16,
+) -> BudgetAudit:
+    """Count the complete VJEPA21WorldModel constructor state shown in the PDF."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    d = _positive_int(d_model, "d_model")
+    action_dim = _positive_int(act_dim, "act_dim")
+
+    parts = {
+        "dense_pred_rms_norm": d,
+        "dense_pred_linear_1": _linear(d, d),
+        "dense_pred_linear_2": _linear(d, d),
+        "flow_vel_linear_1": _linear(2 * d + action_dim + 1, d),
+        "flow_vel_linear_2": _linear(d, d),
+        "leace_proj_buffer": 0,
+    }
+    total = sum(parts.values())
+    return BudgetAudit(
+        module="L5_World_VJEPA21",
+        layers=1,
+        manifest_parameters=target,
+        source_parameters_per_layer=total,
+        source_parameters_total=total,
+        delta_parameters=total - target,
+        matches_manifest=total == target,
+        status="PASS" if total == target else "BLOCKED_BUDGET_MISMATCH",
+        breakdown=parts,
+    )
+
+
 def audit_complete_known_source_contracts() -> dict[str, Any]:
     l0b = audit_l0b_sensory_gt()
     l2_modules = audit_l2_contract()["modules"]
     l3 = audit_l3_kuramoto_ctm_sheaf()
     l4a = audit_l4a_source_coverage()
+    l5 = audit_l5_vjepa21()
     audits = {
         "L0B": l0b.as_dict(),
         "L2A": l2_modules["L2A"],
@@ -164,6 +197,7 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
         "L2C": l2_modules["L2C"],
         "L3": l3.as_dict(),
         "L4A": l4a.as_dict(),
+        "L5": l5.as_dict(),
     }
     passed = all(item["status"] == "PASS" for item in audits.values())
     return {

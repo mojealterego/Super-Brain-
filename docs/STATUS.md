@@ -154,3 +154,8 @@ Eighteen tests passed locally for the L0B/L3 audit using a local fixture for the
 ## L4A router source-contract gate — 2026-12-28
 
 The PDF table assigns L4A_SN_Router_DejaVu 48 layers and 44,074,896 parameters. The available implementation source only provides a NumPy DejaVuSparsityRouter (u_pred/v_pred arrays, constructor rank default 32) and a separate router Linear(d_model,n_routed) within SalienceRichClubMoE. It does not define the complete 48-layer NE/anatomical temperature and DejaVu tensor contract. The count remains unknown, not zero. The combined architecture audit marks L4A BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT.
+
+
+## L5 V-JEPA 2.1 source-to-budget gate — 2026-12-28
+
+The VJEPA21WorldModel class listing accounts for 83,976,192 trainable parameters at d_model=4096 and act_dim=16. The L5 table assigns 533,912,720, a gap of 449,936,528. Counted tensors are dense_pred RMSNorm + two dense Linear layers and flow_vel Linear(8209,4096) + Linear(4096,4096). LEACE projection is a registered identity buffer and does not count as a trainable parameter. The constructor's stim_dim argument does not create a tensor in the shown class. The missing budget may represent an external teacher/encoder, but the available source does not define it; L5 remains blocked.

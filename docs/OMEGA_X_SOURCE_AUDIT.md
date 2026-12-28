@@ -139,3 +139,8 @@ Neither module should receive a generated checkpoint until its source class and 
 ## 11. L4A router and DejaVu source coverage
 
 The module budget table specifies 48 L4A layers, 44,074,896 parameters and DejaVu predictor rank 64. The extracted code defines a NumPy DejaVuSparsityRouter with u_pred and v_pred, default rank 32, plus a router Linear(d_model,n_routed) in SalienceRichClubMoE. It does not provide complete per-layer NE/anatomical temperature projections and predictor tensor shapes. No exact L4A state_dict count can be derived. The source budget auditor now reports an explicit incomplete-contract blocker.
+
+
+## 12. L5 V-JEPA 2.1 source-to-budget reconciliation
+
+The PDF VJEPA21WorldModel class defines dense_pred (RMSNorm, Linear(d,d), GELU, Linear(d,d)), flow_vel (Linear(2d+act_dim+1,d), SiLU, Linear(d,d)) and a LEACE identity buffer. With d=4096 and act_dim=16, the registered trainable tensors total 83,976,192. The architecture table assigns 533,912,720, leaving a difference of 449,936,528. The source does not show the additional trainable teacher/encoder modules that could account for the difference. The budget auditor therefore blocks L5 checkpoint creation.

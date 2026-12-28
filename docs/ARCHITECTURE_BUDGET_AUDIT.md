@@ -50,3 +50,21 @@ The OX-Ultra table assigns 48 layers and 44,074,896 parameters, and describes NE
 The PDF code listing provides DejaVuSparsityRouter with NumPy arrays u_pred and v_pred. It also provides a router Linear(d_model, n_routed) inside SalienceRichClubMoE. It does not expose a complete 48-layer L4A class tying together routing logits, NE/anatomical temperature projections and DejaVu predictor tensors with exact shapes. The DejaVu class is a NumPy helper, not a torch.nn.Module, and its constructor default rank is 32 while the table states rank 64.
 
 Therefore source parameter count is UNKNOWN. The audit marks L4A as BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT; it does not treat NumPy predictor arrays as registered trainable parameters or guess their per-layer repetition.
+
+
+## L5 — VJEPA21WorldModel
+
+The source class exposes:
+- dense_pred: RMSNorm(d), Linear(d,d), GELU, Linear(d,d).
+- flow_vel: Linear(2d+act_dim+1,d), SiLU, Linear(d,d).
+- leace_proj: identity buffer, not a trainable parameter.
+
+For d=4096 and act_dim=16:
+- dense_pred RMSNorm: 4,096.
+- first dense Linear: 16,781,312.
+- second dense Linear: 16,781,312.
+- first flow Linear: 33,628,160.
+- second flow Linear: 16,781,312.
+- LEACE buffer: 0.
+
+Total class state: 83,976,192 trainable parameters. The table assigns 533,912,720, leaving a gap of 449,936,528 parameters (the class listing is 84M smaller). The available source does not identify an additional encoder/teacher/state module that accounts for the difference. The 512-wide stim_dim constructor argument does not create a parameter in this class.
