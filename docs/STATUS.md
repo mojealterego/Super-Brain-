@@ -104,3 +104,26 @@ Added source:
 - Unit and checkpoint-builder tests.
 
 The build path marks every generated checkpoint INITIALIZED_NOT_TRAINED with pretrained=false and trained=false. It is not evidence that the original OMEGA-X checkpoint payload was recovered, nor that L1 has been trained. Full-size build execution remains B3.10 OPEN until its actual command output and artifact hash are recorded.
+
+
+## Source PDF binary-payload audit — 2026-12-28
+
+The three supplied PDFs were inspected as PDF containers and as extracted page text:
+- OMEGA-X UNIFIED Abliterated (2) (1).pdf: 94 pages; page 85 contains the intended omega-x-base directory listing and page 89 contains SLSA provenance digests.
+- OMEGA-X UNIFIED Abliterated (3).pdf: 81 pages; contains architecture and source listings.
+- Analiza Ultra Mózgu i Instrukcji (2).pdf: 28 pages; it is an analysis/instructions document, not a model-weight package.
+
+Container-level findings across all three files:
+- No embedded file attachments.
+- No embedded raster page images.
+- No Safetensors data_offsets/header/payload blocks in extracted text.
+- No Base64 payload blocks or long Base64 runs.
+- No tensor values or full tensor dump from which the original shard bytes can be reconstructed.
+
+The 94-page architecture PDF does contain a textual directory tree naming model.safetensors.index.json, four model shard files, abliterated_l6e_cone.safetensors, ox_20_modules_map.json and proposed_deltas.safetensors. It also contains 64-hex-character SHA-256 values in SLSA provenance for calib_1000.jsonl, heldout_eval.jsonl and proposed_deltas.safetensors. Those values are integrity digests, not the contents of the named files. The directory tree is a delivery specification, not an embedded archive.
+
+Conclusion: the PDFs provide architecture, source snippets, parameter budgets, intended file names and some checksums. They do not contain the binary OX-Ultra model shards or the named cone/delta files as embedded payloads. A deterministic initialization checkpoint can be generated from the source-derived tensor contract, but it is not recoverable pretrained data and must never be represented as such.
+
+## GitHub Actions execution status for L1 commit
+
+Push workflow run 52239530278 for commit f62cc31ea419b12a7f52b5cc3764b13a6e9b59ee ended with failure. Both Python 3.11 and 3.12 jobs report zero steps and expose no downloadable logs. This is not a test result for the repository code; local execution of the exact committed checkout remains unconfirmed.

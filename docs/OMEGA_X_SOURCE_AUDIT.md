@@ -107,3 +107,12 @@ For d_model=4096, hidden=512, rank=16 and 48 layers, the exact parameter equatio
 - Total: 8,395,268 parameters, 148 tensors and 33,581,072 raw FP32 bytes.
 
 The repository now implements this module and an initialization-only checkpoint path. The PyTorch Linear default bound is represented explicitly as ±1/sqrt(fan_in), including correct fan_in on bias tensors. The checkpoint writer performs a complete Safetensors header/offset read-back and SHA-256 comparison. This code generates deterministic initial values; it does not recover source-trained values and it does not establish that a binary checkpoint was embedded in the PDFs.
+
+
+## 8. PDF container audit: filenames and digests are not tensor payloads
+
+The 94-page source PDF (OMEGA-X UNIFIED Abliterated (2) (1).pdf) includes a sample/intended omega-x-base directory tree on page 85. It names four model-0000x-of-00004 Safetensors shards, a Safetensors index, the L6E cone file and a proposed-deltas file. Page 89 contains SHA-256 digests in a SLSA provenance example for the calibration dataset, held-out dataset and proposed_deltas.safetensors.
+
+A direct container inspection of all three supplied PDFs found zero embedded file attachments and zero embedded raster page images. Extracted text contains no Safetensors data_offsets/header blocks, no Base64 payloads, and no tensor value dump. The 64-character hexadecimal strings are integrity digests in the provenance example; a digest cannot reconstruct its source file.
+
+Therefore the documents describe the expected weight-package layout and provide architectural source material, but they do not carry the original model shard bytes or the named L6E/delta Safetensors files. This is a hard provenance boundary: generated deterministic initialization weights are not original or pretrained OX weights.

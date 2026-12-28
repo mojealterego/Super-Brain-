@@ -75,3 +75,8 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - Actual ML-DSA/SLH-DSA verifier and trusted key store: NOT CONFIGURED.
 - GPU cluster / H200/B200: NOT AVAILABLE in current execution environment.
 - PDF architecture listings contain partial implementations and overclaimed PQC/CLI behavior; see `OMEGA_X_SOURCE_AUDIT.md`.
+
+## B3.11. Audyt zawartości binarnej źródłowych PDF
+- [x] Sprawdzić wszystkie trzy dostarczone PDF-y pod kątem osadzonych załączników, obrazów stron i rzeczywistych payloadów Safetensors.
+- [x] Rozdzielić listing struktury katalogu, manifesty i SHA-256 od zawartości binarnej tensorów.
+- [ ] Pozyskać lub odzyskać oryginalne pliki shardów OX-Ultra, abliterated_l6e_cone.safetensors i proposed_deltas.safetensors; nie generować ich z samych nazw ani skrótów SHA-256.
