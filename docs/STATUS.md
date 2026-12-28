@@ -169,3 +169,13 @@ The architecture audit now includes L6A-D and L6E.
 - L6E: table budget 4,980,976. Source classes are NumPy runtime helpers, not torch.nn.Module. The visible initialized arrays are 20,480 basis + 4,096 harmless anchor + 32,768 RepE vectors = 57,344 float32 elements; registered trainable PyTorch parameters are 0. The Python alpha is scalar, no alpha_g Linear layer is shown, and there is no 48-layer replication in the code.
 
 Both remain blocked pending source/specification reconciliation. The local 31-test run used a fixture for the separately-tested L2 audit interface; it verifies the source-audit logic but is not a full exact-checkout integration run.
+
+
+## L7/L8 source/runtime gate — 2026-12-28
+
+Added L7 and L8 to the combined architecture budget auditor.
+
+- L7 table budget: 92,274,688. The class accepts external patterns and derives A_kin. Under the table-aligned [2048,4096] pattern shape, runtime storage is 8,388,608 pattern elements + 16,777,216 A_kin elements = 25,165,824 elements. No trainable torch parameters are defined. A_kin is derived, not independent trained weights. Input dtype is inherited.
+- L8 table budget: 25,567,232. The class calculates two scalar constants and computes energy from external scalar inputs. BraiNCA accepts external lr_adj; there are no registered trainable tensors.
+
+Both remain BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH pending a source-level checkpoint contract. Slot-derived L7 shapes are noted as a table-aligned assumption; the constructor itself does not validate those dimensions.

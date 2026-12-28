@@ -151,3 +151,10 @@ The PDF VJEPA21WorldModel class defines dense_pred (RMSNorm, Linear(d,d), GELU, 
 The OX-Ultra table lists L6A_D_RSI_EvoMeta at 199,014,232 parameters. The available rsi_engine.py listing provides a stateless e-graph helper, a Dale-SVF operator that derives SVD factors from an external base weight matrix, static mode-alignment helpers, and a runtime lineage/QD orchestrator. It does not define the 48-skill SEAL/EvoTIDE LoRA tensor targets/ranks or a stable registered state_dict.
 
 The L6E table lists 4,980,976 parameters and describes a 48-layer decomposition. The source instead defines NumPy helper classes: one [4096,5] cone basis, one [4096] harmless anchor, an externally supplied/read-only critical subspace, a scalar alpha and eight RepE vectors of length 4096. The visible initial runtime arrays total 57,344 float32 elements; no torch.nn.Module/trainable parameter registration, learned alpha_g layer or 48-layer replication is present in the shown implementation. The table and source implementation therefore do not describe the same checkpoint contract.
+
+
+## 14. L7 and L8 source/runtime semantics
+
+L7's GlobalWorkspaceKineticHopfield accepts external patterns and derives A_kin from their sequential outer products. At the table-described slot count of 2,048 and d=4,096, the assumed pattern array has 8,388,608 elements and A_kin has 16,777,216 elements. These are NumPy runtime arrays, not registered trainable weights. The exact dtype follows the caller-provided patterns; the constructor does not specify or validate an F32 checkpoint layout.
+
+L8's ThermodynamicActiveInference computes Landauer and macro energy scalars from OntosConfig and accepts runtime scalar inputs. Its BraiNCA step is static and takes lr_adj as external input. The source does not declare trainable matrices or persistent tensors corresponding to its table's 25,567,232 parameters.

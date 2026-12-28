@@ -90,3 +90,18 @@ The table gives 4,980,976 parameters and a separate decomposition across 48 laye
 - RepESteeringBank stores eight vectors of length 4096: 32,768 initial float values, not the table's 65,536.
 
 The visible initial NumPy runtime arrays total 57,344 float32 elements (basis + harmless anchor + RepE vectors). Registered trainable PyTorch parameters: zero. This is not a complete reconstruction of the table's 4,980,976-parameter model contract.
+
+
+## L7 — GlobalWorkspaceKineticHopfield
+
+The source class accepts external patterns, normalizes them, and derives a kinetic transition matrix from successive pattern outer products. The architecture table describes 2,048 slots at d=4096. Under that table-aligned shape:
+- external pattern matrix: [2048,4096] = 8,388,608 runtime elements.
+- derived transition matrix A_kin: [4096,4096] = 16,777,216 runtime elements.
+- visible stored runtime arrays: 25,165,824 elements.
+- trainable torch parameters: zero. beta and kinetic_mix are Python scalar settings; A_kin is derived from supplied patterns. Runtime dtype is inherited from the input array; the source does not establish a FP32-only contract.
+
+The table assigns 92,274,688 parameters. The visible class is an external-memory runtime object, not a trained parameter module. The slot matrix size is an assumption from the table's slot count and d_model; the constructor itself does not validate these dimensions.
+
+## L8 — ThermodynamicActiveInference/BraiNCA
+
+The source computes two scalar values from OntosConfig (Landauer energy per bit and macro energy per nat), evaluates policy energy from scalar inputs, and exposes a static BraiNCA step. The adjacency matrix lr_adj is supplied externally; no learned parameter matrix is registered or stored by the class. The table assigns 25,567,232 parameters. The visible class has zero trainable tensor parameters and two derived scalar values; it is a runtime functional, not a checkpointable torch module.

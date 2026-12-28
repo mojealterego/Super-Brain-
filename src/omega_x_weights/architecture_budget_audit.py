@@ -255,6 +255,69 @@ def audit_l6e_runtime_implementation(
     )
 
 
+def audit_l7_runtime_coverage(
+    manifest_parameters: int = 92_274_688,
+    d_model: int = 4096,
+    hopfield_slots: int = 2048,
+) -> BudgetAudit:
+    """Separate external Hopfield patterns and derived transition matrix from trained weights."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    d = _positive_int(d_model, "d_model")
+    slots = _positive_int(hopfield_slots, "hopfield_slots")
+    pattern_elements = slots * d
+    transition_elements = d * d
+    return BudgetAudit(
+        module="L7_GNW_KineticHopfield",
+        layers=1,
+        manifest_parameters=target,
+        source_parameters_per_layer=0,
+        source_parameters_total=0,
+        delta_parameters=-target,
+        matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={
+            "torch_nn_module": False,
+            "registered_trainable_parameters": 0,
+            "external_patterns_shape": f"[{slots}, {d}]",
+            "patterns_runtime_elements": pattern_elements,
+            "a_kin_shape": f"[{d}, {d}]",
+            "a_kin_runtime_elements": transition_elements,
+            "derived_runtime_array_elements": pattern_elements + transition_elements,
+            "a_kin_is_derived_from_patterns": True,
+            "runtime_dtype_is_inherited_from_input": True,
+            "input_patterns_are_external": True,
+            "table_parameters": target,
+        },
+    )
+
+
+def audit_l8_runtime_coverage(
+    manifest_parameters: int = 25_567_232,
+) -> BudgetAudit:
+    """Count no trainable tensors in the source-defined thermodynamic planner."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    return BudgetAudit(
+        module="L8_ActiveInf_BraiNCA",
+        layers=1,
+        manifest_parameters=target,
+        source_parameters_per_layer=0,
+        source_parameters_total=0,
+        delta_parameters=-target,
+        matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={
+            "torch_nn_module": False,
+            "registered_trainable_parameters": 0,
+            "stored_trainable_tensors": 0,
+            "stored_config_derived_scalars": 2,
+            "brainca_is_static_function": True,
+            "lr_adj_is_external_input": True,
+            "brainca_grid_size_from_config": 8,
+            "table_parameters": target,
+        },
+    )
+
+
 def audit_complete_known_source_contracts() -> dict[str, Any]:
     l0b = audit_l0b_sensory_gt()
     l2_modules = audit_l2_contract()["modules"]
@@ -263,6 +326,8 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
     l5 = audit_l5_vjepa21()
     l6a = audit_l6a_runtime_coverage()
     l6e = audit_l6e_runtime_implementation()
+    l7 = audit_l7_runtime_coverage()
+    l8 = audit_l8_runtime_coverage()
     audits = {
         "L0B": l0b.as_dict(),
         "L2A": l2_modules["L2A"],
@@ -273,6 +338,8 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
         "L5": l5.as_dict(),
         "L6A-D": l6a.as_dict(),
         "L6E": l6e.as_dict(),
+        "L7": l7.as_dict(),
+        "L8": l8.as_dict(),
     }
     passed = all(item["status"] == "PASS" for item in audits.values())
     return {

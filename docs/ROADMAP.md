@@ -120,3 +120,11 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać fail-closed gates dla L6A-D i L6E.
 - [ ] B3.28. Dostarczyć kontrakt 48 skillów Dale-SVF/SEAL/EvoTIDE LoRA: target modules, rank, shape, dtype, trainability i checkpoint namespace.
 - [ ] B3.29. Zgodnić dekompozycję L6E (4 980 976; 48 warstw) z implementacją: alpha_g, E/I buforami i replikacją per-layer albo poprawić specyfikację.
+
+
+## B3.30. L7/L8 runtime-to-parameter audit
+- [x] Oddzielić zewnętrzne wzorce Hopfielda i wyliczaną macierz A_kin od uczonych wag modelu.
+- [x] Oddzielić stałe energii L8 oraz wejściową macierz lr_adj od tensorów parametrów.
+- [x] Dodać oba moduły do zbiorczego fail-closed audytora i testów.
+- [ ] B3.31. Uzgodnić tabelaryczne 92 274 688 parametrów L7 z klasą GlobalWorkspaceKineticHopfield i formatem 2048 slotów.
+- [ ] B3.32. Uzgodnić 25 567 232 parametrów L8 z rzeczywistymi tensorami BraiNCA / planerem (albo poprawić budżet); nie liczyć wejściowego lr_adj jako parametru.

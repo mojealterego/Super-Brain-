@@ -11,6 +11,8 @@ from omega_x_weights.architecture_budget_audit import (
     audit_l5_vjepa21,
     audit_l6a_runtime_coverage,
     audit_l6e_runtime_implementation,
+    audit_l7_runtime_coverage,
+    audit_l8_runtime_coverage,
 )
 
 
@@ -172,6 +174,44 @@ def test_l6e_rejects_invalid_dimensions(kwargs) -> None:
         audit_l6e_runtime_implementation(**kwargs)
 
 
+def test_l7_runtime_arrays_are_not_counted_as_trainable_weights() -> None:
+    report = audit_l7_runtime_coverage()
+    assert report.module == "L7_GNW_KineticHopfield"
+    assert report.manifest_parameters == 92_274_688
+    assert report.source_parameters_total == 0
+    assert report.breakdown["patterns_runtime_elements"] == 8_388_608
+    assert report.breakdown["a_kin_runtime_elements"] == 16_777_216
+    assert report.breakdown["derived_runtime_array_elements"] == 25_165_824
+    assert report.breakdown["a_kin_is_derived_from_patterns"] is True
+    assert report.breakdown["runtime_dtype_is_inherited_from_input"] is True
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+def test_l8_energy_planner_has_no_registered_trainable_tensors() -> None:
+    report = audit_l8_runtime_coverage()
+    assert report.module == "L8_ActiveInf_BraiNCA"
+    assert report.manifest_parameters == 25_567_232
+    assert report.source_parameters_total == 0
+    assert report.breakdown["stored_config_derived_scalars"] == 2
+    assert report.breakdown["brainca_is_static_function"] is True
+    assert report.breakdown["lr_adj_is_external_input"] is True
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"manifest_parameters": 0}, {"d_model": 0}, {"hopfield_slots": False}],
+)
+def test_l7_rejects_invalid_dimensions(kwargs) -> None:
+    with pytest.raises(ArchitectureAuditError):
+        audit_l7_runtime_coverage(**kwargs)
+
+
+def test_l8_rejects_invalid_budget() -> None:
+    with pytest.raises(ArchitectureAuditError):
+        audit_l8_runtime_coverage(manifest_parameters=0)
+
+
 def test_combined_contract_audit_is_fail_closed() -> None:
     report = audit_complete_known_source_contracts()
     assert report["status"] == "BLOCKED"
@@ -181,3 +221,5 @@ def test_combined_contract_audit_is_fail_closed() -> None:
     assert report["audits"]["L5"]["source_parameters_total"] == 83_976_192
     assert report["audits"]["L6A-D"]["source_parameters_total"] is None
     assert report["audits"]["L6E"]["source_parameters_total"] == 0
+    assert report["audits"]["L7"]["source_parameters_total"] == 0
+    assert report["audits"]["L8"]["source_parameters_total"] == 0
