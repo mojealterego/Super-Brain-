@@ -159,3 +159,13 @@ The PDF table assigns L4A_SN_Router_DejaVu 48 layers and 44,074,896 parameters. 
 ## L5 V-JEPA 2.1 source-to-budget gate — 2026-12-28
 
 The VJEPA21WorldModel class listing accounts for 83,976,192 trainable parameters at d_model=4096 and act_dim=16. The L5 table assigns 533,912,720, a gap of 449,936,528. Counted tensors are dense_pred RMSNorm + two dense Linear layers and flow_vel Linear(8209,4096) + Linear(4096,4096). LEACE projection is a registered identity buffer and does not count as a trainable parameter. The constructor's stim_dim argument does not create a tensor in the shown class. The missing budget may represent an external teacher/encoder, but the available source does not define it; L5 remains blocked.
+
+
+## L6A-D and L6E source/runtime gate — 2026-12-28
+
+The architecture audit now includes L6A-D and L6E.
+
+- L6A-D: table budget 199,014,232; the source exposes runtime utilities (stateless e-graph, SVD adaptation of external weights, static merger, lineage/QD orchestrator) but no complete 48-skill LoRA tensor contract. Parameter count remains unknown.
+- L6E: table budget 4,980,976. Source classes are NumPy runtime helpers, not torch.nn.Module. The visible initialized arrays are 20,480 basis + 4,096 harmless anchor + 32,768 RepE vectors = 57,344 float32 elements; registered trainable PyTorch parameters are 0. The Python alpha is scalar, no alpha_g Linear layer is shown, and there is no 48-layer replication in the code.
+
+Both remain blocked pending source/specification reconciliation. The local 31-test run used a fixture for the separately-tested L2 audit interface; it verifies the source-audit logic but is not a full exact-checkout integration run.

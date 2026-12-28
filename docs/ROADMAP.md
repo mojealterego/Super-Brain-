@@ -112,3 +112,11 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać L5 do zbiorczego audytora i testów.
 - [ ] B3.25. Wyjaśnić brakujące 449 936 528 parametrów między klasą L5 (83 976 192) a tabelą (533 912 720).
 - [ ] B3.26. Potwierdzić, czy tabela obejmuje teacher/encoder albo inne komponenty spoza listingu klasy; nie dopisywać ich bez źródła.
+
+
+## B3.27. L6A-D and L6E source/runtime reconciliation
+- [x] Rozdzielić RSI runtime utilities od właściwych parametrów modelu.
+- [x] Zmierzyć stałe tablice NumPy L6E i porównać je z deklarowaną dekompozycją.
+- [x] Dodać fail-closed gates dla L6A-D i L6E.
+- [ ] B3.28. Dostarczyć kontrakt 48 skillów Dale-SVF/SEAL/EvoTIDE LoRA: target modules, rank, shape, dtype, trainability i checkpoint namespace.
+- [ ] B3.29. Zgodnić dekompozycję L6E (4 980 976; 48 warstw) z implementacją: alpha_g, E/I buforami i replikacją per-layer albo poprawić specyfikację.

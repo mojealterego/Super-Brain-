@@ -184,12 +184,85 @@ def audit_l5_vjepa21(
     )
 
 
+def audit_l6a_runtime_coverage(
+    manifest_parameters: int = 199_014_232,
+    layers: int = 1,
+    skill_count: int = 48,
+) -> BudgetAudit:
+    """Fail closed: RSI tooling is runtime code, not a fully specified parameterized module."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    layer_count = _positive_int(layers, "layers")
+    skills = _positive_int(skill_count, "skill_count")
+    return BudgetAudit(
+        module="L6A_D_RSI_EvoMeta",
+        layers=layer_count,
+        manifest_parameters=target,
+        source_parameters_per_layer=None,
+        source_parameters_total=None,
+        delta_parameters=None,
+        matches_manifest=None,
+        status="BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
+        breakdown={
+            "described_skill_count": skills,
+            "dale_svf_is_svd_of_external_weight_matrix": True,
+            "liquid_code_egraph_is_stateless": True,
+            "mode_aligned_merger_is_static_utility": True,
+            "complete_48_skill_lora_tensor_contract_found": False,
+        },
+    )
+
+
+def audit_l6e_runtime_implementation(
+    manifest_parameters: int = 4_980_976,
+    d_model: int = 4096,
+    cone_rank: int = 5,
+    repe_styles: int = 8,
+) -> BudgetAudit:
+    """Count registered trainable parameters and separately report NumPy runtime arrays."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    d = _positive_int(d_model, "d_model")
+    rank = _positive_int(cone_rank, "cone_rank")
+    styles = _positive_int(repe_styles, "repe_styles")
+
+    basis = d * rank
+    harmless_anchor = d
+    critical_subspace_initial = 0
+    repe_vectors = d * styles
+    runtime_arrays = basis + harmless_anchor + critical_subspace_initial + repe_vectors
+    registered_trainable = 0
+    return BudgetAudit(
+        module="L6E_Abliterated_RepE",
+        layers=1,
+        manifest_parameters=target,
+        source_parameters_per_layer=registered_trainable,
+        source_parameters_total=registered_trainable,
+        delta_parameters=registered_trainable - target,
+        matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={
+            "torch_nn_module": False,
+            "registered_trainable_parameters": registered_trainable,
+            "numpy_basis_elements": basis,
+            "numpy_harmless_anchor_elements": harmless_anchor,
+            "critical_subspace_initial_elements": critical_subspace_initial,
+            "repe_vector_elements": repe_vectors,
+            "total_initial_numpy_runtime_elements": runtime_arrays,
+            "python_alpha_scalar_is_trainable": False,
+            "alpha_g_linear_layer_found": False,
+            "48_layer_replication_found": False,
+            "table_parameters": target,
+        },
+    )
+
+
 def audit_complete_known_source_contracts() -> dict[str, Any]:
     l0b = audit_l0b_sensory_gt()
     l2_modules = audit_l2_contract()["modules"]
     l3 = audit_l3_kuramoto_ctm_sheaf()
     l4a = audit_l4a_source_coverage()
     l5 = audit_l5_vjepa21()
+    l6a = audit_l6a_runtime_coverage()
+    l6e = audit_l6e_runtime_implementation()
     audits = {
         "L0B": l0b.as_dict(),
         "L2A": l2_modules["L2A"],
@@ -198,6 +271,8 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
         "L3": l3.as_dict(),
         "L4A": l4a.as_dict(),
         "L5": l5.as_dict(),
+        "L6A-D": l6a.as_dict(),
+        "L6E": l6e.as_dict(),
     }
     passed = all(item["status"] == "PASS" for item in audits.values())
     return {

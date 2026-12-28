@@ -144,3 +144,10 @@ The module budget table specifies 48 L4A layers, 44,074,896 parameters and DejaV
 ## 12. L5 V-JEPA 2.1 source-to-budget reconciliation
 
 The PDF VJEPA21WorldModel class defines dense_pred (RMSNorm, Linear(d,d), GELU, Linear(d,d)), flow_vel (Linear(2d+act_dim+1,d), SiLU, Linear(d,d)) and a LEACE identity buffer. With d=4096 and act_dim=16, the registered trainable tensors total 83,976,192. The architecture table assigns 533,912,720, leaving a difference of 449,936,528. The source does not show the additional trainable teacher/encoder modules that could account for the difference. The budget auditor therefore blocks L5 checkpoint creation.
+
+
+## 13. L6A-D and L6E: runtime code versus model weights
+
+The OX-Ultra table lists L6A_D_RSI_EvoMeta at 199,014,232 parameters. The available rsi_engine.py listing provides a stateless e-graph helper, a Dale-SVF operator that derives SVD factors from an external base weight matrix, static mode-alignment helpers, and a runtime lineage/QD orchestrator. It does not define the 48-skill SEAL/EvoTIDE LoRA tensor targets/ranks or a stable registered state_dict.
+
+The L6E table lists 4,980,976 parameters and describes a 48-layer decomposition. The source instead defines NumPy helper classes: one [4096,5] cone basis, one [4096] harmless anchor, an externally supplied/read-only critical subspace, a scalar alpha and eight RepE vectors of length 4096. The visible initial runtime arrays total 57,344 float32 elements; no torch.nn.Module/trainable parameter registration, learned alpha_g layer or 48-layer replication is present in the shown implementation. The table and source implementation therefore do not describe the same checkpoint contract.

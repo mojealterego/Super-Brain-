@@ -9,6 +9,8 @@ from omega_x_weights.architecture_budget_audit import (
     audit_l3_kuramoto_ctm_sheaf,
     audit_l4a_source_coverage,
     audit_l5_vjepa21,
+    audit_l6a_runtime_coverage,
+    audit_l6e_runtime_implementation,
 )
 
 
@@ -128,6 +130,48 @@ def test_l5_rejects_invalid_dimensions(kwargs) -> None:
         audit_l5_vjepa21(**kwargs)
 
 
+def test_l6a_runtime_tools_do_not_claim_an_implemented_weight_layout() -> None:
+    report = audit_l6a_runtime_coverage()
+    assert report.module == "L6A_D_RSI_EvoMeta"
+    assert report.manifest_parameters == 199_014_232
+    assert report.source_parameters_total is None
+    assert report.status == "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT"
+    assert report.breakdown["described_skill_count"] == 48
+    assert report.breakdown["dale_svf_is_svd_of_external_weight_matrix"] is True
+
+
+def test_l6e_reports_numpy_runtime_arrays_separately_from_trainable_parameters() -> None:
+    report = audit_l6e_runtime_implementation()
+    assert report.manifest_parameters == 4_980_976
+    assert report.source_parameters_total == 0
+    assert report.breakdown["numpy_basis_elements"] == 20_480
+    assert report.breakdown["numpy_harmless_anchor_elements"] == 4_096
+    assert report.breakdown["repe_vector_elements"] == 32_768
+    assert report.breakdown["total_initial_numpy_runtime_elements"] == 57_344
+    assert report.breakdown["python_alpha_scalar_is_trainable"] is False
+    assert report.breakdown["alpha_g_linear_layer_found"] is False
+    assert report.breakdown["48_layer_replication_found"] is False
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"manifest_parameters": 0}, {"skill_count": 0}],
+)
+def test_l6a_rejects_invalid_dimensions(kwargs) -> None:
+    with pytest.raises(ArchitectureAuditError):
+        audit_l6a_runtime_coverage(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"manifest_parameters": 0}, {"d_model": 0}, {"cone_rank": 0}, {"repe_styles": False}],
+)
+def test_l6e_rejects_invalid_dimensions(kwargs) -> None:
+    with pytest.raises(ArchitectureAuditError):
+        audit_l6e_runtime_implementation(**kwargs)
+
+
 def test_combined_contract_audit_is_fail_closed() -> None:
     report = audit_complete_known_source_contracts()
     assert report["status"] == "BLOCKED"
@@ -135,3 +179,5 @@ def test_combined_contract_audit_is_fail_closed() -> None:
     assert report["audits"]["L2B"]["source_parameters"] is None
     assert report["audits"]["L4A"]["source_parameters_total"] is None
     assert report["audits"]["L5"]["source_parameters_total"] == 83_976_192
+    assert report["audits"]["L6A-D"]["source_parameters_total"] is None
+    assert report["audits"]["L6E"]["source_parameters_total"] == 0

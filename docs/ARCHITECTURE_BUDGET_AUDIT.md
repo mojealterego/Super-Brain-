@@ -68,3 +68,25 @@ For d=4096 and act_dim=16:
 - LEACE buffer: 0.
 
 Total class state: 83,976,192 trainable parameters. The table assigns 533,912,720, leaving a gap of 449,936,528 parameters (the class listing is 84M smaller). The available source does not identify an additional encoder/teacher/state module that accounts for the difference. The 512-wide stim_dim constructor argument does not create a parameter in this class.
+
+
+## L6A-D — RSI/EvoMeta runtime layer
+
+The OX-Ultra table assigns 199,014,232 parameters to L6A_D_RSI_EvoMeta and describes a bank of 48 Dale-SVF skills, SEAL/EvoTIDE LoRA, NeuroEvo and RQGM.
+
+The source code exposes:
+- LiquidCodeEGraphUIR: a stateless equality-saturation helper.
+- DaleSVFOperator: computes SVD factors from an externally supplied base weight matrix.
+- ModeAlignedModelMerger: static mode-alignment and scalar rescaling functions.
+- OpenEndedEvolutionOrchestrator: runtime lineage/QD state stored in Python containers and NumPy deltas.
+
+The available source does not define the 48-skill LoRA tensors, their rank/targets, or a registered model state_dict. The exact source parameter count is therefore unknown. These utilities must not be converted into invented checkpoint tensors.
+
+## L6E — Abliteration and RepE runtime implementation
+
+The table gives 4,980,976 parameters and a separate decomposition across 48 layers. The source classes are NumPy runtime objects, not torch.nn.Module objects:
+- BiprojectedRefusalCone allocates one [4096,5] basis and one [4096] harmless anchor; its critical basis is external/read-only and initially [4096,0].
+- DaleCompliantAbliterator stores alpha as a Python float. The source does not define the claimed learned alpha_g Linear layer or per-layer E/I projection buffers.
+- RepESteeringBank stores eight vectors of length 4096: 32,768 initial float values, not the table's 65,536.
+
+The visible initial NumPy runtime arrays total 57,344 float32 elements (basis + harmless anchor + RepE vectors). Registered trainable PyTorch parameters: zero. This is not a complete reconstruction of the table's 4,980,976-parameter model contract.
