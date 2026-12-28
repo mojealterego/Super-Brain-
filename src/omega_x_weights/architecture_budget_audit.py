@@ -1,0 +1,145 @@
+"""Source-derived parameter audits for OMEGA-X modules.
+
+The audit counts only trainable parameters exposed by the PDF class listings.
+It deliberately blocks module construction when source and manifest disagree.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Any
+
+from .l2_budget_audit import audit_l2_contract
+
+
+class ArchitectureAuditError(ValueError):
+    """Invalid source dimensions or budget inputs."""
+
+
+def _positive_int(value: Any, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ArchitectureAuditError(f"{name} must be a positive integer")
+    return value
+
+
+def _linear(in_features: int, out_features: int, bias: bool = True) -> int:
+    return in_features * out_features + (out_features if bias else 0)
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetAudit:
+    module: str
+    layers: int
+    manifest_parameters: int
+    source_parameters_per_layer: int | None
+    source_parameters_total: int | None
+    delta_parameters: int | None
+    matches_manifest: bool | None
+    status: str
+    breakdown: dict[str, int | str | bool | None]
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def audit_l0b_sensory_gt(
+    manifest_parameters: int = 16_793_600,
+    d_model: int = 4096,
+    n_source_nodes: int = 407,
+    n_harmonics: int = 256,
+    num_modalities: int = 9,
+    n_heads: int = 64,
+) -> BudgetAudit:
+    """Count SensoryGTFrontend, including PyTorch MultiheadAttention parameters."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    d = _positive_int(d_model, "d_model")
+    source_nodes = _positive_int(n_source_nodes, "n_source_nodes")
+    harmonics = min(_positive_int(n_harmonics, "n_harmonics"), source_nodes)
+    modalities = _positive_int(num_modalities, "num_modalities")
+    heads = _positive_int(n_heads, "n_heads")
+    attention_heads = max(1, heads // 2)
+    if d % attention_heads:
+        raise ArchitectureAuditError("d_model must be divisible by MultiheadAttention head count")
+
+    # MultiheadAttention with embed_dim=kdim=vdim=d, bias enabled, output projection enabled.
+    mha = 4 * d * d + 4 * d
+    parts = {
+        "sensor_graph_attn": mha,
+        "harm_proj": _linear(harmonics, d),
+        "mod_emb": modalities * d,
+        "patch_proj": _linear(4, d),
+        "out_norm": d,
+        "u_hcp_buffer": 0,
+    }
+    per_layer = sum(parts.values())
+    return BudgetAudit(
+        module="L0B_SensoryGT",
+        layers=1,
+        manifest_parameters=target,
+        source_parameters_per_layer=per_layer,
+        source_parameters_total=per_layer,
+        delta_parameters=per_layer - target,
+        matches_manifest=per_layer == target,
+        status="PASS" if per_layer == target else "BLOCKED_BUDGET_MISMATCH",
+        breakdown=parts,
+    )
+
+
+def audit_l3_kuramoto_ctm_sheaf(
+    manifest_parameters: int = 262_388_760,
+    layers: int = 12,
+    d_model: int = 4096,
+    n_osc: int = 256,
+    ctm_rank: int = 48,
+    stalk_dim: int = 8,
+) -> BudgetAudit:
+    """Count the PDF LowRankKuramotoCTMSheaf state_dict using configured dimensions."""
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    layer_count = _positive_int(layers, "layers")
+    d = _positive_int(d_model, "d_model")
+    oscillators = _positive_int(n_osc, "n_osc")
+    rank = _positive_int(ctm_rank, "ctm_rank")
+    _positive_int(stalk_dim, "stalk_dim")
+
+    parts = {
+        "drive": _linear(d, oscillators * 2),
+        "omega": oscillators,
+        "sync_u": _linear(oscillators, rank, bias=False),
+        "sync_out": _linear(rank, d),
+        "sheaf_send": _linear(d, d),
+        "sheaf_recv": _linear(d, d),
+        "cert_head": _linear(d, 1),
+    }
+    per_layer = sum(parts.values())
+    total = per_layer * layer_count
+    return BudgetAudit(
+        module="L3_Kuramoto_CTM_Sheaf",
+        layers=layer_count,
+        manifest_parameters=target,
+        source_parameters_per_layer=per_layer,
+        source_parameters_total=total,
+        delta_parameters=total - target,
+        matches_manifest=total == target,
+        status="PASS" if total == target else "BLOCKED_BUDGET_MISMATCH",
+        breakdown=parts,
+    )
+
+
+def audit_complete_known_source_contracts() -> dict[str, Any]:
+    l0b = audit_l0b_sensory_gt()
+    l2_modules = audit_l2_contract()["modules"]
+    l3 = audit_l3_kuramoto_ctm_sheaf()
+    audits = {
+        "L0B": l0b.as_dict(),
+        "L2A": l2_modules["L2A"],
+        "L2B": l2_modules["L2B"],
+        "L2C": l2_modules["L2C"],
+        "L3": l3.as_dict(),
+    }
+    passed = all(item["status"] == "PASS" for item in audits.values())
+    return {
+        "schema_version": "1.0.0",
+        "model": "OX-Ultra",
+        "audits": audits,
+        "all_known_contracts_pass": passed,
+        "status": "PASS" if passed else "BLOCKED",
+    }

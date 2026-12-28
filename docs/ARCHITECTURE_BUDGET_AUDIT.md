@@ -1,0 +1,43 @@
+# L0B and L3 parameter-budget audit
+
+**Date:** 2026-12-28  
+**Target:** OX-Ultra, d_model=4096
+
+## L0B — SensoryGTFrontend
+
+The PDF class defines:
+- HCP basis buffer with shape [source_nodes, min(harmonics, source_nodes].
+- harm_proj: Linear(m_h, d_model).
+- mod_emb: Embedding(9, d_model).
+- patch_proj: Linear(4, d_model).
+- sensor_graph_attn: MultiheadAttention(d_model, max(1, n_heads//2), batch_first=True).
+- out_norm: RMSNorm with one learned d_model vector.
+
+For d_model=4096, source_nodes=407, harmonics=256, modalities=9 and n_heads=64:
+- MultiheadAttention (32 heads): 67,125,248.
+- harm_proj: 1,052,672.
+- mod_emb: 36,864.
+- patch_proj: 20,480.
+- out_norm: 4,096.
+- u_hcp is a buffer, not a trainable parameter.
+
+Total source class: 68,239,360 parameters. The module table assigns 16,793,600, a mismatch of +51,445,760. The implementation is blocked pending a source-level reconciliation. The QR basis is not counted as a learned tensor.
+
+## L3 — LowRankKuramotoCTMSheaf
+
+The PDF table gives 12 layers, N_osc=256, CTM rank=48 and 262,388,760 parameters. The source class exposes drive, omega, sync_u, sync_out, sheaf_send, sheaf_recv and cert_head.
+
+Per-layer parameter counts:
+- drive: 2,097,664.
+- omega: 256.
+- sync_u: 12,288.
+- sync_out: 200,704.
+- sheaf_send: 16,781,312.
+- sheaf_recv: 16,781,312.
+- cert_head: 4,097.
+
+Total: 35,877,633 per layer; 430,531,596 across 12 layers. The source-derived total exceeds the table by 168,142,836 (+64.08%). The class's Python defaults are N_osc=64 and ctm_rank=32; the table uses N_osc=256 and rank=48. The audit uses the table/configured dimensions, not silent constructor defaults.
+
+## Decision
+
+L0B and L3 checkpoint generation remains blocked until source classes and the integer budget table agree. The audit is implemented in architecture_budget_audit.py and covered by tests. It imports the existing L2 audit rather than duplicating L2 budget values. No architecture dimensions are altered to fit the manifest.

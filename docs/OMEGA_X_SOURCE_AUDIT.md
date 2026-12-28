@@ -125,3 +125,12 @@ The OX-Ultra table specifies L2A with 36 layers and 5,287,827,456 parameters, wh
 The ATLASDeltaMemory listing gives d_mem=2048, n_heads=32 for d_model=4096/head_dim=64, plus q/k/v/o, alpha_g, beta_g and mag_gate. Those definitions yield 50,597,952 per layer and 1,214,350,848 over 24 layers, compared with the table's 887,198,208.
 
 The DINT table declares 12 layers, 64 heads and 1,208,209,152 parameters, but the extracted source listings do not provide all DINT projection definitions and tensor shapes. Its exact state_dict budget cannot be inferred. L2 checkpoint construction must remain blocked until these source contracts agree.
+
+
+## 10. L0B and L3 source-to-budget reconciliation
+
+The PDF SensoryGTFrontend class defines the HCP QR basis as a buffer, harm_proj Linear(m_h,d_model), a 9-modality embedding, patch_proj Linear(4,d_model), MultiheadAttention with max(1,n_heads//2) heads and RMSNorm. For OX-Ultra (d_model=4096, source_nodes=407, harmonics=256, n_heads=64), all trainable tensors total 68,239,360 parameters. The module table assigns 16,793,600; delta +51,445,760. The basis buffer itself contributes no trainable parameters.
+
+The PDF LowRankKuramotoCTMSheaf class exposes drive, omega, sync_u, sync_out, sheaf_send, sheaf_recv and cert_head. Using table dimensions N_osc=256, CTM rank=48 and 12 layers produces 35,877,633 parameters per layer and 430,531,596 total. The table assigns 262,388,760; delta +168,142,836. The Python class defaults N_osc=64/rank=32 are not used in this table-aligned audit.
+
+Neither module should receive a generated checkpoint until its source class and budget row are reconciled.

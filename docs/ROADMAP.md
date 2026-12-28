@@ -89,3 +89,12 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [ ] B3.14. Uzgodnić budżet L2C z klasą ATLASDeltaMemory i wyjaśnić różnicę w mag_gate/projekcjach.
 - [ ] B3.15. Dostarczyć kompletny tensor contract L2B_DINT_Attn (wszystkie projekcje, biasy, kształty i parametry trwałe).
 - [ ] B3.16. Dopiero po B3.13–B3.15 zbudować moduły L2 i checkpointy z exact state_dict/manifest agreement.
+
+
+## B3.17. L0B i L3 source-to-budget audit
+- [x] Dodać dokładne liczenie parametrów SensoryGTFrontend z MultiheadAttention, embeddingami, projekcjami i RMSNorm.
+- [x] Dodać dokładne liczenie parametrów LowRankKuramotoCTMSheaf dla N_osc=256 i CTM rank=48.
+- [x] Połączyć audyt L0B/L2/L3 w jeden raport fail-closed.
+- [ ] B3.18. Uzgodnić budżet L0B 16 793 600 z listingiem klasy SensoryGTFrontend (68 239 360).
+- [ ] B3.19. Uzgodnić budżet L3 262 388 760 z listingiem LowRankKuramotoCTMSheaf (430 531 596).
+- [ ] B3.20. Dopiero po uzgodnieniu źródeł rozpocząć budowę L0B/L2/L3 tensor layouts i checkpointów.
