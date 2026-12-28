@@ -16,6 +16,7 @@ import tempfile
 from typing import Iterable
 
 from omega_x_weights.l4_layout import L4Layout, TensorSpec, load_layout, write_layout
+from omega_x_weights.safetensors import inspect_safetensors
 from omega_x_weights.streaming_safetensors import write_safetensors
 
 

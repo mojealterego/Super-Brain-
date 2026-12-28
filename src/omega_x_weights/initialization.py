@@ -27,9 +27,20 @@ def tensor_seed(root_seed: int, tensor_name: str) -> int:
 
 
 def _values(spec: TensorSpec, rng: np.random.Generator, count: int) -> np.ndarray:
-    if spec.initializer == "kaiming_normal":
-        fan_in = spec.shape[-1]
-        return rng.normal(0.0, math.sqrt(2.0 / fan_in), size=count).astype(np.float32)
+    if spec.initializer in {"kaiming_normal", "normal_fan_in"}:
+        fan_in = spec.initializer_fan_in
+        if fan_in is None:
+            if not spec.shape:
+                raise InitializationError(f"{spec.name}: normal initializer requires initializer_fan_in")
+            fan_in = spec.shape[-1]
+        if isinstance(fan_in, bool) or not isinstance(fan_in, int) or fan_in <= 0:
+            raise InitializationError(f"{spec.name}: initializer_fan_in must be positive")
+        default_std = math.sqrt(2.0 / fan_in) if spec.initializer == "kaiming_normal" else 1.0 / math.sqrt(fan_in)
+        mean = 0.0 if spec.initializer_mean is None else spec.initializer_mean
+        std = default_std if spec.initializer_std is None else spec.initializer_std
+        if not math.isfinite(mean) or not math.isfinite(std) or std <= 0:
+            raise InitializationError(f"{spec.name}: initializer mean/std must be finite and std positive")
+        return rng.normal(mean, std, size=count).astype(np.float32)
     if spec.initializer == "linear_uniform":
         fan_in = spec.initializer_fan_in
         if fan_in is None:
@@ -40,11 +51,12 @@ def _values(spec: TensorSpec, rng: np.random.Generator, count: int) -> np.ndarra
             raise InitializationError(f"{spec.name}: initializer_fan_in must be positive")
         bound = 1.0 / math.sqrt(fan_in)
         return rng.uniform(-bound, bound, size=count).astype(np.float32)
-    if spec.initializer == "dale_log_exc":
-        return rng.normal(0.0, 0.9355, size=count).astype(np.float32)
-    if spec.initializer == "dale_log_inh":
-        mean = math.log(235930.0 / 58982.0)
-        return rng.normal(mean, 0.9355, size=count).astype(np.float32)
+    if spec.initializer in {"dale_log_exc", "dale_log_inh"}:
+        mean = 0.0 if spec.initializer_mean is None else spec.initializer_mean
+        std = 0.9355 if spec.initializer_std is None else spec.initializer_std
+        if not math.isfinite(mean) or not math.isfinite(std) or std <= 0:
+            raise InitializationError(f"{spec.name}: Dale initializer mean/std must be finite and std positive")
+        return rng.normal(mean, std, size=count).astype(np.float32)
     constants = {
         "constant_0_95": 0.95,
         "constant_minus_0_20": -0.20,

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -27,6 +28,8 @@ class TensorSpec:
     inference_policy: str
     counts_parameters: bool = True
     initializer_fan_in: int | None = None
+    initializer_mean: float | None = None
+    initializer_std: float | None = None
 
     @property
     def numel(self) -> int:
@@ -58,6 +61,7 @@ class L4Topology:
 @dataclass(frozen=True, slots=True)
 class L4Layout:
     d_model: int
+    n_layers: int
     hidden_dim: int
     excitatory_dim: int
     inhibitory_dim: int
@@ -85,8 +89,9 @@ class L4Layout:
                 "L4D_Periph_SwiGLU",
             ],
             "d_model": self.d_model,
+            "n_layers": self.n_layers,
             "expert_hidden_dim": self.hidden_dim,
-            "expert_expansion_ratio": self.hidden_dim // self.d_model,
+            "expert_expansion_ratio": self.hidden_dim / self.d_model,
             "dale_excitatory_dim": self.excitatory_dim,
             "dale_inhibitory_dim": self.inhibitory_dim,
             "topology": asdict(self.topology),
@@ -123,21 +128,17 @@ def _budgets(manifest: dict[str, Any]) -> dict[str, int]:
     return result
 
 
-def _derive_hidden(target: int, expert_count: int, d_model: int, vectors: int) -> int:
-    denominator = expert_count * (3 * d_model + vectors)
-    hidden, remainder = divmod(target, denominator)
-    if remainder:
-        raise TensorLayoutError(
-            f"budget {target} is not divisible by exact L4 denominator {denominator}"
-        )
-    return _integer(hidden, "derived expert hidden dimension")
-
-
 def _dale_tensors(prefix: str, module: str, d_model: int, n_e: int, n_i: int) -> list[TensorSpec]:
     policy = "BIOMIX47_LOG26_OR_APPROVED_FP8"
     return [
-        TensorSpec(f"{prefix}.log_w_e", module, (d_model, n_e), "F32", "dale_log_exc", True, policy),
-        TensorSpec(f"{prefix}.log_w_i", module, (d_model, n_i), "F32", "dale_log_inh", True, policy),
+        TensorSpec(
+            f"{prefix}.log_w_e", module, (d_model, n_e), "F32", "dale_log_exc",
+            True, policy, initializer_mean=0.0, initializer_std=0.9355,
+        ),
+        TensorSpec(
+            f"{prefix}.log_w_i", module, (d_model, n_i), "F32", "dale_log_inh",
+            True, policy, initializer_mean=math.log(n_e / max(1, n_i)), initializer_std=0.9355,
+        ),
         TensorSpec(f"{prefix}.scale_guard", module, (), "F32", "constant_1", False, "FP32", False),
     ]
 
@@ -145,8 +146,8 @@ def _dale_tensors(prefix: str, module: str, d_model: int, n_e: int, n_i: int) ->
 def _l23_expert(prefix: str, module: str, d_model: int, hidden: int,
                 n_e: int, n_i: int) -> list[TensorSpec]:
     values = [
-        TensorSpec(f"{prefix}.w_basal.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "FP8_OR_BF16_VALIDATED"),
-        TensorSpec(f"{prefix}.w_apical.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "FP8_OR_BF16_VALIDATED"),
+        TensorSpec(f"{prefix}.w_basal.weight", module, (hidden, d_model), "BF16", "normal_fan_in", False, "FP8_OR_BF16_VALIDATED", initializer_fan_in=d_model),
+        TensorSpec(f"{prefix}.w_apical.weight", module, (hidden, d_model), "BF16", "normal_fan_in", False, "FP8_OR_BF16_VALIDATED", initializer_fan_in=d_model),
         TensorSpec(f"{prefix}.raw_theta", module, (hidden,), "F32", "constant_0_95", False, "FP32"),
         TensorSpec(f"{prefix}.raw_width", module, (hidden,), "F32", "constant_minus_0_20", False, "FP32"),
         TensorSpec(f"{prefix}.gamma_aa", module, (hidden,), "F32", "constant_0_60", False, "FP32"),
@@ -159,49 +160,40 @@ def _l23_expert(prefix: str, module: str, d_model: int, hidden: int,
 def _peripheral_expert(prefix: str, module: str, d_model: int, hidden: int,
                        n_e: int, n_i: int) -> list[TensorSpec]:
     values = [
-        TensorSpec(f"{prefix}.w1.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION"),
-        TensorSpec(f"{prefix}.w3.weight", module, (hidden, d_model), "BF16", "kaiming_normal", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION"),
+        TensorSpec(f"{prefix}.w1.weight", module, (hidden, d_model), "BF16", "linear_uniform", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION", initializer_fan_in=d_model),
+        TensorSpec(f"{prefix}.w3.weight", module, (hidden, d_model), "BF16", "linear_uniform", False, "TQ2_0_TMAC_ONLY_AFTER_SEPARATE_VALIDATION", initializer_fan_in=d_model),
     ]
     values.extend(_dale_tensors(f"{prefix}.w2_Dale", module, d_model, n_e, n_i))
     return values
 
 
 def build_l4_layout(manifest: dict[str, Any], topology: L4Topology = L4Topology()) -> L4Layout:
-    """Derive 480 state tensors (416 parameters + 64 buffers) and prove exact equality with the three PDF budgets.
-
-    L4B/C expert budget: 2*H*D + H*D + 4*H = H*(3*D+4).
-    L4D expert budget: 2*H*D + H*D = 3*H*D.
-    The independent integer equations resolve to H=294,912 for OX-Ultra.
-    """
+    """Derive the full 48-layer tensor map and prove each integer module budget."""
+    if not isinstance(manifest, dict):
+        raise TensorLayoutError("manifest root must be an object")
     for key, value in asdict(topology).items():
         _integer(value, f"topology.{key}")
     model = manifest.get("model")
     if not isinstance(model, dict):
         raise TensorLayoutError("manifest.model must be an object")
     d_model = _integer(model.get("d_model"), "model.d_model")
-    budget = _budgets(manifest)
-    modules = (
-        "L4B_RichClub_L23",
-        "L4C_FPN_DMN_L23",
-        "L4D_Periph_SwiGLU",
-    )
-    if any(name not in budget for name in modules):
-        raise TensorLayoutError("manifest is missing an L4 module budget")
-
-    l4c_count = topology.fpn_experts + topology.dmn_experts
-    h_b = _derive_hidden(budget[modules[0]], topology.rich_club_shared, d_model, 4)
-    h_c = _derive_hidden(budget[modules[1]], l4c_count, d_model, 4)
-    h_d = _derive_hidden(budget[modules[2]], topology.peripheral_experts, d_model, 0)
-    if len({h_b, h_c, h_d}) != 1:
-        raise TensorLayoutError(f"L4 budgets imply different hidden sizes: {h_b}, {h_c}, {h_d}")
-    hidden = h_b
-
+    n_layers = _integer(model.get("layers"), "model.layers")
+    ratio = model.get("ffn_mult", model.get("expert_expansion_ratio", 1.5))
+    if isinstance(ratio, bool) or not isinstance(ratio, (int, float)) or not math.isfinite(float(ratio)) or ratio <= 0:
+        raise TensorLayoutError("model.ffn_mult must be finite and positive")
+    hidden = _integer(int(round(d_model * float(ratio))), "derived expert hidden dimension")
     expected_hidden = model.get("expert_hidden_dim")
-    if expected_hidden is not None and expected_hidden != hidden:
-        raise TensorLayoutError("manifest expert_hidden_dim disagrees with derived L4 shape")
+    if expected_hidden is not None and _integer(expected_hidden, "model.expert_hidden_dim") != hidden:
+        raise TensorLayoutError(
+            f"model.expert_hidden_dim={expected_hidden} conflicts with d_model*ffn_mult={hidden}"
+        )
     expected_ratio = model.get("expert_expansion_ratio")
-    if expected_ratio is not None and expected_ratio != hidden // d_model:
-        raise TensorLayoutError("manifest expert_expansion_ratio disagrees with derived L4 shape")
+    if expected_ratio is not None:
+        if isinstance(expected_ratio, bool) or not isinstance(expected_ratio, (int, float)):
+            raise TensorLayoutError("model.expert_expansion_ratio must be numeric")
+        if not math.isclose(float(expected_ratio), hidden / d_model, rel_tol=0.0, abs_tol=1e-12):
+            raise TensorLayoutError("manifest expert_expansion_ratio disagrees with derived L4 shape")
+
     expected_topology = model.get("expert_topology")
     topology_dict = {
         "rich_club_shared": topology.rich_club_shared,
@@ -212,21 +204,34 @@ def build_l4_layout(manifest: dict[str, Any], topology: L4Topology = L4Topology(
     if expected_topology is not None and expected_topology != topology_dict:
         raise TensorLayoutError("manifest expert_topology disagrees with PDF module table")
 
+    budget = _budgets(manifest)
+    modules = (
+        "L4B_RichClub_L23",
+        "L4C_FPN_DMN_L23",
+        "L4D_Periph_SwiGLU",
+    )
+    if any(name not in budget for name in modules):
+        raise TensorLayoutError("manifest is missing an L4 module budget")
+
     n_e = int(round(0.8 * hidden))
     n_i = hidden - n_e
     tensors: list[TensorSpec] = []
-    for index in range(topology.rich_club_shared):
-        tensors.extend(_l23_expert(
-            f"model.l4b_rich_club.experts.{index}", modules[0], d_model, hidden, n_e, n_i
-        ))
-    for index in range(l4c_count):
-        tensors.extend(_l23_expert(
-            f"model.l4c_fpn_dmn.experts.{index}", modules[1], d_model, hidden, n_e, n_i
-        ))
-    for index in range(topology.peripheral_experts):
-        tensors.extend(_peripheral_expert(
-            f"model.l4d_periph.experts.{index}", modules[2], d_model, hidden, n_e, n_i
-        ))
+    for layer_index in range(n_layers):
+        for index in range(topology.rich_club_shared):
+            tensors.extend(_l23_expert(
+                f"model.l4b_rich_club.{layer_index}.experts.{index}",
+                modules[0], d_model, hidden, n_e, n_i
+            ))
+        for index in range(topology.fpn_experts + topology.dmn_experts):
+            tensors.extend(_l23_expert(
+                f"model.l4c_fpn_dmn.{layer_index}.experts.{index}",
+                modules[1], d_model, hidden, n_e, n_i
+            ))
+        for index in range(topology.peripheral_experts):
+            tensors.extend(_peripheral_expert(
+                f"model.l4d_periph.{layer_index}.experts.{index}",
+                modules[2], d_model, hidden, n_e, n_i
+            ))
 
     observed = {name: 0 for name in modules}
     names: set[str] = set()
@@ -236,13 +241,29 @@ def build_l4_layout(manifest: dict[str, Any], topology: L4Topology = L4Topology(
         names.add(tensor.name)
         if tensor.counts_parameters:
             observed[tensor.module] += tensor.numel
+
+    expected_counts = {
+        modules[0]: n_layers * topology.rich_club_shared * (3 * d_model * hidden + 4 * hidden),
+        modules[1]: n_layers * (topology.fpn_experts + topology.dmn_experts) * (3 * d_model * hidden + 4 * hidden),
+        modules[2]: n_layers * topology.peripheral_experts * (3 * d_model * hidden),
+    }
+    if observed != expected_counts:
+        raise TensorLayoutError(f"internal L4 tensor equation mismatch: {observed} != {expected_counts}")
     for name in modules:
         if observed[name] != budget[name]:
             raise TensorLayoutError(
                 f"{name}: derived {observed[name]} parameters; manifest requires {budget[name]}"
             )
+
     return L4Layout(
-        d_model, hidden, n_e, n_i, topology, tuple(tensors), observed
+        d_model=d_model,
+        n_layers=n_layers,
+        hidden_dim=hidden,
+        excitatory_dim=n_e,
+        inhibitory_dim=n_i,
+        topology=topology,
+        tensors=tuple(tensors),
+        module_parameter_counts=observed,
     )
 
 
