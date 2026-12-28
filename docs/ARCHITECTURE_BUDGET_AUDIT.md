@@ -105,3 +105,13 @@ The table assigns 92,274,688 parameters. The visible class is an external-memory
 ## L8 — ThermodynamicActiveInference/BraiNCA
 
 The source computes two scalar values from OntosConfig (Landauer energy per bit and macro energy per nat), evaluates policy energy from scalar inputs, and exposes a static BraiNCA step. The adjacency matrix lr_adj is supplied externally; no learned parameter matrix is registered or stored by the class. The table assigns 25,567,232 parameters. The visible class has zero trainable tensor parameters and two derived scalar values; it is a runtime functional, not a checkpointable torch module.
+
+
+## L9–L12 — ONTOS runtime-only classes
+
+- L9 (table 34,013,824): static VSA binding and NARS revision; Balke-Pearl causal LP allocates temporary 16-variable arrays per call. VSA vectors and the knowledge graph are external. No persistent trainable embedding or projection tensors are defined.
+- L10 (table 25,198,848): Heyting meet, join, implication and pseudo-negation are static scalar operators. No instance state or tensors.
+- L11 (table 14,952,448): PolyTr trace monitor stores one Python halt-certainty scalar (0.80) and consumes external observation arrays.
+- L12 (table 8,405,056): M,R closure stores two Python floats (energy budget 5.0 J and enzyme health 1.0); no learned tensor is defined.
+
+All four are runtime helpers, not checkpointable parameterized modules in the provided source.

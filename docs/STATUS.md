@@ -179,3 +179,14 @@ Added L7 and L8 to the combined architecture budget auditor.
 - L8 table budget: 25,567,232. The class calculates two scalar constants and computes energy from external scalar inputs. BraiNCA accepts external lr_adj; there are no registered trainable tensors.
 
 Both remain BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH pending a source-level checkpoint contract. Slot-derived L7 shapes are noted as a table-aligned assumption; the constructor itself does not validate those dimensions.
+
+
+## L9–L12 ONTOS source/runtime gate — 2026-12-28
+
+The architecture audit now includes L9 through L12:
+- L9 table 34,013,824; source has static VSA binding, NARS revision and per-call 16-variable causal LP. VSA vectors and the knowledge graph are external.
+- L10 table 25,198,848; Heyting operators are static scalar functions; no persistent instance state.
+- L11 table 14,952,448; trace monitor stores one Python halt-certainty scalar (0.80).
+- L12 table 8,405,056; closure stores two Python floats (energy budget 5.0 J and enzyme health 1.0).
+
+No trainable tensor state is defined by the visible L9–L12 classes. They remain BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH pending a tensor contract that reconciles with the table.

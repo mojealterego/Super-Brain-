@@ -318,6 +318,55 @@ def audit_l8_runtime_coverage(
     )
 
 
+def audit_l9_runtime_coverage(manifest_parameters: int = 34_013_824) -> BudgetAudit:
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    return BudgetAudit(
+        module="L9_VSA_NARS_BalkePearl", layers=1, manifest_parameters=target,
+        source_parameters_per_layer=0, source_parameters_total=0,
+        delta_parameters=-target, matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={"registered_trainable_parameters": 0, "vsa_inputs_external": True,
+                   "nars_revision_static": True, "causal_lp_variables_per_call": 16,
+                   "causal_lp_state_temporary": True, "knowledge_graph_external": True},
+    )
+
+
+def audit_l10_runtime_coverage(manifest_parameters: int = 25_198_848) -> BudgetAudit:
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    return BudgetAudit(
+        module="L10_ToM_Heyting", layers=1, manifest_parameters=target,
+        source_parameters_per_layer=0, source_parameters_total=0,
+        delta_parameters=-target, matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={"registered_trainable_parameters": 0, "stored_instance_state": False,
+                   "operators_static": True},
+    )
+
+
+def audit_l11_runtime_coverage(manifest_parameters: int = 14_952_448) -> BudgetAudit:
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    return BudgetAudit(
+        module="L11_Metacog_PolyTr", layers=1, manifest_parameters=target,
+        source_parameters_per_layer=0, source_parameters_total=0,
+        delta_parameters=-target, matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={"registered_trainable_parameters": 0, "python_scalar_state": 1,
+                   "halt_certainty_default": 0.80, "trace_inputs_external": True},
+    )
+
+
+def audit_l12_runtime_coverage(manifest_parameters: int = 8_405_056) -> BudgetAudit:
+    target = _positive_int(manifest_parameters, "manifest_parameters")
+    return BudgetAudit(
+        module="L12_MR_Autopoiesis", layers=1, manifest_parameters=target,
+        source_parameters_per_layer=0, source_parameters_total=0,
+        delta_parameters=-target, matches_manifest=False,
+        status="BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH",
+        breakdown={"registered_trainable_parameters": 0, "python_scalar_runtime_state": 2,
+                   "energy_budget_j_default": 5.0, "enzyme_health_initial": 1.0},
+    )
+
+
 def audit_complete_known_source_contracts() -> dict[str, Any]:
     l0b = audit_l0b_sensory_gt()
     l2_modules = audit_l2_contract()["modules"]
@@ -328,6 +377,10 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
     l6e = audit_l6e_runtime_implementation()
     l7 = audit_l7_runtime_coverage()
     l8 = audit_l8_runtime_coverage()
+    l9 = audit_l9_runtime_coverage()
+    l10 = audit_l10_runtime_coverage()
+    l11 = audit_l11_runtime_coverage()
+    l12 = audit_l12_runtime_coverage()
     audits = {
         "L0B": l0b.as_dict(),
         "L2A": l2_modules["L2A"],
@@ -340,6 +393,10 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
         "L6E": l6e.as_dict(),
         "L7": l7.as_dict(),
         "L8": l8.as_dict(),
+        "L9": l9.as_dict(),
+        "L10": l10.as_dict(),
+        "L11": l11.as_dict(),
+        "L12": l12.as_dict(),
     }
     passed = all(item["status"] == "PASS" for item in audits.values())
     return {

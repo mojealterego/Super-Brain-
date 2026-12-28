@@ -13,6 +13,10 @@ from omega_x_weights.architecture_budget_audit import (
     audit_l6e_runtime_implementation,
     audit_l7_runtime_coverage,
     audit_l8_runtime_coverage,
+    audit_l9_runtime_coverage,
+    audit_l10_runtime_coverage,
+    audit_l11_runtime_coverage,
+    audit_l12_runtime_coverage,
 )
 
 
@@ -212,6 +216,54 @@ def test_l8_rejects_invalid_budget() -> None:
         audit_l8_runtime_coverage(manifest_parameters=0)
 
 
+def test_l9_has_no_registered_trainable_tensors_and_temporary_lp_only() -> None:
+    report = audit_l9_runtime_coverage()
+    assert report.module == "L9_VSA_NARS_BalkePearl"
+    assert report.manifest_parameters == 34_013_824
+    assert report.source_parameters_total == 0
+    assert report.breakdown["vsa_inputs_external"] is True
+    assert report.breakdown["causal_lp_variables_per_call"] == 16
+    assert report.breakdown["causal_lp_state_temporary"] is True
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+def test_l10_heyting_lattice_is_stateless() -> None:
+    report = audit_l10_runtime_coverage()
+    assert report.manifest_parameters == 25_198_848
+    assert report.source_parameters_total == 0
+    assert report.breakdown["stored_instance_state"] is False
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+def test_l11_polytr_monitor_has_one_python_scalar_only() -> None:
+    report = audit_l11_runtime_coverage()
+    assert report.manifest_parameters == 14_952_448
+    assert report.source_parameters_total == 0
+    assert report.breakdown["python_scalar_state"] == 1
+    assert report.breakdown["halt_certainty_default"] == 0.80
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+def test_l12_autopoiesis_keeps_two_runtime_scalars_not_weights() -> None:
+    report = audit_l12_runtime_coverage()
+    assert report.manifest_parameters == 8_405_056
+    assert report.source_parameters_total == 0
+    assert report.breakdown["python_scalar_runtime_state"] == 2
+    assert report.breakdown["energy_budget_j_default"] == 5.0
+    assert report.breakdown["enzyme_health_initial"] == 1.0
+    assert report.status == "BLOCKED_IMPLEMENTATION_SEMANTICS_MISMATCH"
+
+
+@pytest.mark.parametrize(
+    "function",
+    [audit_l9_runtime_coverage, audit_l10_runtime_coverage,
+     audit_l11_runtime_coverage, audit_l12_runtime_coverage],
+)
+def test_l9_to_l12_reject_non_positive_budgets(function) -> None:
+    with pytest.raises(ArchitectureAuditError):
+        function(manifest_parameters=0)
+
+
 def test_combined_contract_audit_is_fail_closed() -> None:
     report = audit_complete_known_source_contracts()
     assert report["status"] == "BLOCKED"
@@ -223,3 +275,7 @@ def test_combined_contract_audit_is_fail_closed() -> None:
     assert report["audits"]["L6E"]["source_parameters_total"] == 0
     assert report["audits"]["L7"]["source_parameters_total"] == 0
     assert report["audits"]["L8"]["source_parameters_total"] == 0
+    assert report["audits"]["L9"]["source_parameters_total"] == 0
+    assert report["audits"]["L10"]["source_parameters_total"] == 0
+    assert report["audits"]["L11"]["source_parameters_total"] == 0
+    assert report["audits"]["L12"]["source_parameters_total"] == 0

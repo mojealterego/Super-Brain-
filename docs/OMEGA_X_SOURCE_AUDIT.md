@@ -158,3 +158,10 @@ The L6E table lists 4,980,976 parameters and describes a 48-layer decomposition.
 L7's GlobalWorkspaceKineticHopfield accepts external patterns and derives A_kin from their sequential outer products. At the table-described slot count of 2,048 and d=4,096, the assumed pattern array has 8,388,608 elements and A_kin has 16,777,216 elements. These are NumPy runtime arrays, not registered trainable weights. The exact dtype follows the caller-provided patterns; the constructor does not specify or validate an F32 checkpoint layout.
 
 L8's ThermodynamicActiveInference computes Landauer and macro energy scalars from OntosConfig and accepts runtime scalar inputs. Its BraiNCA step is static and takes lr_adj as external input. The source does not declare trainable matrices or persistent tensors corresponding to its table's 25,567,232 parameters.
+
+
+## 15. L9–L12 ONTOS source and checkpoint semantics
+
+L9 defines static VSA convolution, NARS evidence revision and a Balke-Pearl LP assembled from temporary 16-variable arrays for each call. The knowledge graph and VSA inputs are external. No persistent learned embeddings or projection matrices are declared.
+
+L10 SocialToMHeytingLattice implements static scalar meet, join, implication and pseudo-negation. L11 MetacognitivePolyTrMonitor stores one Python halt-certainty float and compares external trace arrays. L12 ComputableMRAutopoiesis stores two Python floats (energy budget and enzyme health) and updates scalar homeostatic state. These classes do not declare checkpoint tensors matching their respective multi-million parameter table rows.

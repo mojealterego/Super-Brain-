@@ -128,3 +128,11 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać oba moduły do zbiorczego fail-closed audytora i testów.
 - [ ] B3.31. Uzgodnić tabelaryczne 92 274 688 parametrów L7 z klasą GlobalWorkspaceKineticHopfield i formatem 2048 slotów.
 - [ ] B3.32. Uzgodnić 25 567 232 parametrów L8 z rzeczywistymi tensorami BraiNCA / planerem (albo poprawić budżet); nie liczyć wejściowego lr_adj jako parametru.
+
+
+## B3.33. L9–L12 ONTOS runtime-to-weight audit
+- [x] Oddzielić statyczne VSA/NARS/LP od trwałych wag parametrycznych.
+- [x] Rozdzielić algebrę Heytinga i monitor PolyTr od parametrów modelu.
+- [x] Rozdzielić skalarne runtime state (M,R) od tensorów.
+- [x] Dodać L9–L12 do agregatora oraz testów.
+- [ ] B3.34. Uzgodnić budżety L9 (34 013 824), L10 (25 198 848), L11 (14 952 448), L12 (8 405 056) z kompletnymi definicjami tensorów/embeddingów/stanów learned; nie generować sztucznych tensorów z samych budżetów.
