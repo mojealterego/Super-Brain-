@@ -11,6 +11,7 @@ from omega_x_weights.l2_budget_audit import (
     atlas_delta_memory_layer_parameter_breakdown,
     build_dint_source_contract,
     derive_dint_secondary_budget_scenarios,
+    build_dint_derived_tensor_contract,
     mamba3_layer_parameter_breakdown,
     reconcile_mamba3_d_state,
     reconcile_atlas_delta_memory_contract,
@@ -107,6 +108,21 @@ def test_dint_secondary_budget_scenarios_are_exact_but_not_source_proof() -> Non
     assert report["scenarios_per_layer"]["weights_plus_projection_biases"]["delta_vs_manifest"] == 3_776
     assert report["scenarios_per_layer"]["weights_plus_spatial_bias"]["delta_vs_manifest"] == -4_160
     assert report["status"] == "SECONDARY_SCENARIOS_ONLY_SOURCE_CONTRACT_STILL_INCOMPLETE"
+
+
+def test_dint_derived_contract_is_complete_and_exact_budget() -> None:
+    contract = build_dint_derived_tensor_contract()
+    assert contract["provenance_status"] == "DERIVED_IMPLEMENTATION_CONTRACT_PRIMARY_SOURCE_UNVERIFIED"
+    assert contract["primary_source_contract_status"] == "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT"
+    assert contract["entries_per_layer"] == 7
+    assert contract["total_entries"] == 84
+    assert contract["observed_parameters"] == 1_208_209_152
+    assert contract["delta_vs_manifest"] == 0
+    assert contract["exact_manifest_match"] is True
+    assert contract["status"] == "PASS_DERIVED_EXACT_BUDGET"
+    assert contract["tensor_entries"][0]["name"] == "model.l2b_dint.layers.0.q_proj.weight"
+    assert contract["tensor_entries"][0]["shape"] == [8192, 4096]
+    assert contract["tensor_entries"][-1]["name"] == "model.l2b_dint.layers.11.headwise_norm_scale"
 
 
 def test_l2_aggregate_fails_closed() -> None:
