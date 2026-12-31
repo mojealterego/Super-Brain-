@@ -414,7 +414,81 @@ def derive_dint_secondary_budget_scenarios(
     }
 
 
+def build_dint_derived_tensor_contract(
+    manifest_parameters: int = 1_208_209_152,
+    layers: int = 12,
+    d_model: int = 4096,
+    heads: int = 64,
+    spatial_features: int = 260,
+) -> dict[str, Any]:
+    """Build a complete exact-budget implementation contract for L2B.
 
+    This is an explicit engineering replacement contract, not a claim that the
+    absent primary checkpoint or PDF state_dict has been recovered.  Every
+    persistent entry is named, shaped, typed and counted; the source provenance
+    remains UNVERIFIED_PRIMARY_SOURCE.
+    """
+    for value, field in (
+        (manifest_parameters, "manifest_parameters"), (layers, "layers"),
+        (d_model, "d_model"), (heads, "heads"), (spatial_features, "spatial_features"),
+    ):
+        _positive_int(value, field)
+    if manifest_parameters % layers:
+        raise L2BudgetAuditError("manifest_parameters must be divisible by layers")
+    per_layer = manifest_parameters // layers
+    template = (
+        ("q_proj.weight", (2 * d_model, d_model), "BF16", True),
+        ("k_proj.weight", (2 * d_model, d_model), "BF16", True),
+        ("v_proj.weight", (d_model, d_model), "BF16", True),
+        ("o_proj.weight", (d_model, d_model), "BF16", True),
+        ("spatial_bias", (heads, spatial_features), "FP32", True),
+        ("lambda_gamma", (d_model,), "FP32", True),
+        ("headwise_norm_scale", (heads,), "FP32", True),
+    )
+    entries: list[dict[str, Any]] = []
+    for layer in range(layers):
+        for suffix, shape, dtype, trainable in template:
+            name = f"model.l2b_dint.layers.{layer}.{suffix}"
+            numel = 1
+            for dimension in shape:
+                numel *= dimension
+            entries.append({
+                "name": name, "shape": list(shape), "dtype": dtype,
+                "trainable": trainable, "persistent": True, "numel": numel,
+                "role": {
+                    "q_proj.weight": "d_model_to_2d_model_query_pair",
+                    "k_proj.weight": "d_model_to_2d_model_key_pair",
+                    "v_proj.weight": "value_projection",
+                    "o_proj.weight": "output_projection",
+                    "spatial_bias": "hcp_256_plus_legendre_p1_to_p4",
+                    "lambda_gamma": "differential_integral_gate",
+                    "headwise_norm_scale": "headwise_output_normalization",
+                }[suffix],
+            })
+    observed = sum(entry["numel"] for entry in entries)
+    return {
+        "schema_version": "1.0.0-derived",
+        "module": "L2B_DINT_Attn",
+        "tensor_prefix": "model.l2b_dint",
+        "provenance_status": "DERIVED_IMPLEMENTATION_CONTRACT_PRIMARY_SOURCE_UNVERIFIED",
+        "primary_source_contract_status": "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
+        "layers": layers, "d_model": d_model, "heads": heads,
+        "manifest_parameters": manifest_parameters,
+        "manifest_parameters_per_layer": per_layer,
+        "entries_per_layer": len(template), "total_entries": len(entries),
+        "tensor_entries": entries,
+        "nonpersistent_runtime_components": [
+            {"name": "pre_attention_rms_norm", "trainable": False, "persistent": False,
+             "reason": "parameter-free RMS normalization in the derived contract"},
+            {"name": "causal_prefix_integral", "trainable": False, "persistent": False},
+            {"name": "dale_signed_output_constraint", "trainable": False, "persistent": False},
+        ],
+        "observed_parameters": observed,
+        "delta_vs_manifest": observed - manifest_parameters,
+        "exact_manifest_match": observed == manifest_parameters,
+        "status": "PASS_DERIVED_EXACT_BUDGET" if observed == manifest_parameters
+                   else "FAIL_DERIVED_BUDGET_MISMATCH",
+    }
 def audit_dint_source_coverage(
     manifest_parameters: int = 1_208_209_152,
     layers: int = 12,
