@@ -199,3 +199,5 @@ No trainable tensor state is defined by the visible L9–L12 classes. They remai
 - GitHub Actions run 61 for commit `c2be38d1bcdf35cf74636c805b932f4561a5234b`: failure before any job step (`steps=[]`). This is recorded as `CI-INFRA_FAILURE/NOT_RUN`, not a test PASS.
 
 - B3.15: partial source contract recorded for L2B (12 layers, 64 heads, d_model=4096, K_s=407, M_h=256); full tensor contract remains BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT.
+
+- Local harness verification: `python scripts/local_verify.py --output <new-report.json>` on a fresh checkout returned PASS; compile, pytest, coverage and coverage-report all passed; `116 passed`, coverage `72%`, commit `4360acbe8e30682cc810e6f51de8ecb8ee49e2db`.
