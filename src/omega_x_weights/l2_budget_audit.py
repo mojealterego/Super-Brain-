@@ -32,7 +32,7 @@ class ModuleBudgetAudit:
     delta_parameters: int | None
     matches_manifest: bool | None
     status: str
-    details: dict[str, int | str | bool | None]
+    details: dict[str, Any]
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -269,6 +269,57 @@ def reconcile_atlas_delta_memory_contract(
 
 
 
+def build_dint_source_contract(
+    manifest_parameters: int = 1_208_209_152,
+    layers: int = 12,
+    heads: int = 64,
+    d_model: int = 4096,
+    connectome_harmonics_m_h: int = 256,
+    source_nodes_k_s: int = 407,
+) -> dict[str, Any]:
+    """Describe only DINT facts present in the source; never infer tensor shapes."""
+    for value, field in (
+        (manifest_parameters, "manifest_parameters"),
+        (layers, "layers"),
+        (heads, "heads"),
+        (d_model, "d_model"),
+        (connectome_harmonics_m_h, "connectome_harmonics_m_h"),
+        (source_nodes_k_s, "source_nodes_k_s"),
+    ):
+        _positive_int(value, field)
+    return {
+        "schema_version": "1.0.0",
+        "module": "L2B_DINT_Attn",
+        "tensor_prefix": "model.l2b_dint",
+        "manifest_parameters": manifest_parameters,
+        "source_facts": {
+            "layers": layers,
+            "heads": heads,
+            "d_model": d_model,
+            "connectome_harmonics_m_h": connectome_harmonics_m_h,
+            "source_nodes_k_s": source_nodes_k_s,
+            "components": [
+                "differential_spherical_attention",
+                "legendre_polynomials",
+                "hcp_connectome_basis",
+                "dale_signed_output",
+            ],
+        },
+        "tensor_entries": [],
+        "missing_contract_fields": [
+            "projection tensor names and shapes",
+            "projection bias names and shapes",
+            "differential attention lambda/gamma tensor shapes",
+            "Legendre order and learned/static tensor shapes",
+            "HCP projection and basis tensor shapes",
+            "Dale output tensor shape, bias and E/I split",
+            "dtype and trainability for every state_dict entry",
+        ],
+        "status": "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
+    }
+
+
+
 def audit_dint_source_coverage(
     manifest_parameters: int = 1_208_209_152,
     layers: int = 12,
@@ -278,6 +329,11 @@ def audit_dint_source_coverage(
     manifest_parameters = _positive_int(manifest_parameters, "manifest_parameters")
     layers = _positive_int(layers, "layers")
     heads = _positive_int(heads, "heads")
+    contract = build_dint_source_contract(
+        manifest_parameters=manifest_parameters,
+        layers=layers,
+        heads=heads,
+    )
     return ModuleBudgetAudit(
         module="L2B_DINT_Attn",
         layers=layers,
@@ -290,6 +346,7 @@ def audit_dint_source_coverage(
             "heads": heads,
             "source_lists_legendre_and_hcp": True,
             "complete_pytorch_class_listing_found": False,
+            "source_contract": contract,
             "reason": "The PDF gives the module role, layer count, head count and budget, "
                       "but not enough projection definitions and tensor shapes to count "
                       "the module state_dict exactly.",
