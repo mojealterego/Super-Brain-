@@ -306,6 +306,18 @@ def build_dint_source_contract(
             ],
         },
         "tensor_entries": [],
+        "secondary_reference": {
+            "repository": "mojealterego/Server",
+            "authority": "SECONDARY_ENGINEERING_REFERENCE_NOT_SOURCE_PROOF",
+            "candidate_shapes": {
+                "q_projection": [4096, 8192],
+                "k_projection": [4096, 8192],
+                "v_projection": [4096, 4096],
+                "o_projection": [4096, 4096],
+                "spatial_bias": [64, 260],
+            },
+            "feature_convention": "HCP-256 plus spherical Legendre P1-P4",
+        },
         "missing_contract_fields": [
             "projection tensor names and shapes",
             "projection bias names and shapes",
