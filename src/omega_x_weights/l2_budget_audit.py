@@ -81,6 +81,53 @@ def mamba3_layer_parameter_breakdown(
     return result
 
 
+@dataclass(frozen=True, slots=True)
+class Mamba3DStateReconciliation:
+    """Reconcile the PDF, deployment config and Python constructor contract."""
+
+    pdf_d_state: int
+    configured_d_state: int
+    code_default_d_state: int
+    pdf_matches_config: bool
+    code_default_matches_config: bool
+    status: str
+    reason: str
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def reconcile_mamba3_d_state(
+    pdf_d_state: int = 256,
+    configured_d_state: int = 256,
+    code_default_d_state: int = 128,
+) -> Mamba3DStateReconciliation:
+    """Compare dimension sources without mutating or selecting a dimension."""
+    pdf_d_state = _positive_int(pdf_d_state, "pdf_d_state")
+    configured_d_state = _positive_int(configured_d_state, "configured_d_state")
+    code_default_d_state = _positive_int(code_default_d_state, "code_default_d_state")
+    pdf_matches_config = pdf_d_state == configured_d_state
+    code_default_matches_config = code_default_d_state == configured_d_state
+    if pdf_matches_config and code_default_matches_config:
+        status = "PASS"
+        reason = "PDF, deployment configuration and constructor default agree."
+    elif not pdf_matches_config:
+        status = "BLOCKED_SOURCE_DIMENSION_CONFLICT"
+        reason = "PDF and deployment configuration disagree; no dimension may be changed automatically."
+    else:
+        status = "BLOCKED_CODE_DEFAULT_CONFLICT"
+        reason = "PDF and deployment configuration agree, but the constructor default differs; keep the configured value explicit."
+    return Mamba3DStateReconciliation(
+        pdf_d_state=pdf_d_state,
+        configured_d_state=configured_d_state,
+        code_default_d_state=code_default_d_state,
+        pdf_matches_config=pdf_matches_config,
+        code_default_matches_config=code_default_matches_config,
+        status=status,
+        reason=reason,
+    )
+
+
 def audit_mamba3(
     manifest_parameters: int = 5_287_827_456,
     layers: int = 36,
@@ -94,6 +141,11 @@ def audit_mamba3(
     code_default_d_state = _positive_int(code_default_d_state, "code_default_d_state")
     d_model = _positive_int(d_model, "d_model")
 
+    reconciliation = reconcile_mamba3_d_state(
+        pdf_d_state=configured_d_state,
+        configured_d_state=configured_d_state,
+        code_default_d_state=code_default_d_state,
+    )
     configured = mamba3_layer_parameter_breakdown(d_model, configured_d_state)
     default = mamba3_layer_parameter_breakdown(d_model, code_default_d_state)
     configured_total = configured["total_per_layer"] * layers
@@ -104,6 +156,7 @@ def audit_mamba3(
         "manifest_parameters": manifest_parameters,
         "configured_d_state": configured_d_state,
         "code_default_d_state": code_default_d_state,
+        "d_state_reconciliation": reconciliation.as_dict(),
         "configured_per_layer": configured["total_per_layer"],
         "configured_source_parameters": configured_total,
         "configured_delta_parameters": configured_total - manifest_parameters,
