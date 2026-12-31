@@ -331,6 +331,89 @@ def build_dint_source_contract(
     }
 
 
+def derive_dint_secondary_budget_scenarios(
+    manifest_parameters: int = 1_208_209_152,
+    layers: int = 12,
+    heads: int = 64,
+    d_model: int = 4096,
+    spatial_features: int = 260,
+) -> dict[str, Any]:
+    """Count only explicitly documented Server shapes as a secondary scenario.
+
+    This is deliberately not a state_dict contract.  The Server documentation is
+    an engineering reference, not the authoritative OMEGA-X source, and it does
+    not establish parameter names, bias policy, norm parameterization, or whether
+    spatial coefficients are trainable per DINT layer.
+    """
+    for value, field in (
+        (manifest_parameters, "manifest_parameters"),
+        (layers, "layers"),
+        (heads, "heads"),
+        (d_model, "d_model"),
+        (spatial_features, "spatial_features"),
+    ):
+        _positive_int(value, field)
+    if manifest_parameters % layers:
+        raise L2BudgetAuditError("manifest_parameters must be divisible by layers")
+
+    qk_weight = d_model * (2 * d_model)
+    vo_weight = d_model * d_model
+    projection_weights = 2 * qk_weight + 2 * vo_weight
+    qk_bias = 2 * (2 * d_model)
+    vo_bias = 2 * d_model
+    projection_biases = qk_bias + vo_bias
+    spatial_bias = heads * spatial_features
+    manifest_per_layer = manifest_parameters // layers
+
+    scenarios = {
+        "weights_only": projection_weights,
+        "weights_plus_projection_biases": projection_weights + projection_biases,
+        "weights_plus_spatial_bias": projection_weights + spatial_bias,
+        "weights_plus_projection_and_spatial_bias": (
+            projection_weights + projection_biases + spatial_bias
+        ),
+    }
+    return {
+        "module": "L2B_DINT_Attn",
+        "authority": "SECONDARY_ENGINEERING_REFERENCE_NOT_SOURCE_PROOF",
+        "manifest_parameters": manifest_parameters,
+        "layers": layers,
+        "manifest_per_layer": manifest_per_layer,
+        "documented_shapes": {
+            "q_projection": [d_model, 2 * d_model],
+            "k_projection": [d_model, 2 * d_model],
+            "v_projection": [d_model, d_model],
+            "o_projection": [d_model, d_model],
+            "spatial_bias": [heads, spatial_features],
+        },
+        "parameter_components_per_layer": {
+            "qk_weight_parameters": 2 * qk_weight,
+            "vo_weight_parameters": 2 * vo_weight,
+            "projection_weights": projection_weights,
+            "projection_biases_if_present": projection_biases,
+            "spatial_bias_if_trainable": spatial_bias,
+        },
+        "scenarios_per_layer": {
+            name: {
+                "parameters": parameters,
+                "delta_vs_manifest": parameters - manifest_per_layer,
+                "matches_manifest": parameters == manifest_per_layer,
+            }
+            for name, parameters in scenarios.items()
+        },
+        "unresolved_source_fields": [
+            "canonical state_dict names",
+            "bias=True/False for each projection",
+            "trainable versus generated spatial coefficients",
+            "lambda/gamma parameterization and tensor cardinality",
+            "RMSNorm and headwise LayerNorm parameter shapes",
+            "Dale output projection and E/I split",
+            "dtype and persistent-buffer policy",
+        ],
+        "status": "SECONDARY_SCENARIOS_ONLY_SOURCE_CONTRACT_STILL_INCOMPLETE",
+    }
+
+
 
 def audit_dint_source_coverage(
     manifest_parameters: int = 1_208_209_152,
@@ -342,6 +425,11 @@ def audit_dint_source_coverage(
     layers = _positive_int(layers, "layers")
     heads = _positive_int(heads, "heads")
     contract = build_dint_source_contract(
+        manifest_parameters=manifest_parameters,
+        layers=layers,
+        heads=heads,
+    )
+    secondary_budget = derive_dint_secondary_budget_scenarios(
         manifest_parameters=manifest_parameters,
         layers=layers,
         heads=heads,
@@ -359,6 +447,7 @@ def audit_dint_source_coverage(
             "source_lists_legendre_and_hcp": True,
             "complete_pytorch_class_listing_found": False,
             "source_contract": contract,
+            "secondary_budget_scenarios": secondary_budget,
             "reason": "The PDF gives the module role, layer count, head count and budget, "
                       "but not enough projection definitions and tensor shapes to count "
                       "the module state_dict exactly.",
