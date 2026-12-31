@@ -10,6 +10,7 @@ from omega_x_weights.l2_budget_audit import (
     audit_mamba3,
     atlas_delta_memory_layer_parameter_breakdown,
     mamba3_layer_parameter_breakdown,
+    reconcile_mamba3_d_state,
 )
 
 
@@ -90,3 +91,20 @@ def test_mamba_budget_audit_rejects_invalid_dimensions(kwargs) -> None:
 def test_atlas_budget_audit_rejects_invalid_dimensions() -> None:
     with pytest.raises(L2BudgetAuditError):
         audit_atlas_delta_memory(d_model=0)
+
+
+def test_mamba3_d_state_reconciliation_is_explicit_and_fail_closed() -> None:
+    report = reconcile_mamba3_d_state()
+    assert report.pdf_d_state == 256
+    assert report.configured_d_state == 256
+    assert report.code_default_d_state == 128
+    assert report.pdf_matches_config is True
+    assert report.code_default_matches_config is False
+    assert report.status == "BLOCKED_CODE_DEFAULT_CONFLICT"
+
+
+def test_mamba3_d_state_source_conflict_never_selects_a_dimension() -> None:
+    report = reconcile_mamba3_d_state(pdf_d_state=128, configured_d_state=256, code_default_d_state=128)
+    assert report.status == "BLOCKED_SOURCE_DIMENSION_CONFLICT"
+    assert report.pdf_d_state == 128
+    assert report.configured_d_state == 256
