@@ -63,6 +63,18 @@ The source class defines d_mem=max(64,d_model//2)=2048 and n_heads=32. Its train
 
 Total: 50,597,952 per layer; 1,214,350,848 across 24 layers. The table requires 887,198,208, so the code-derived total exceeds it by 327,152,640 (+36.875%).
 
+## L2B source-contract gate
+
+The source contract now records the facts that are actually present:
+
+- 12 layers and 64 attention heads;
+- `d_model=4096`;
+- `K_s=407) source nodes and `M_h=256) connectome harmonics;
+- DINT-Legendre, HCP basis and Dale-signed output;
+- tensor namespace `model.l2b_dint`.
+
+The contract deliberately contains zero tensor entries because the source does not provide complete projection names, projection/bias shapes, differential-attention parameter shapes, Legendre order tensors, HCP projection tensors, Dale E/I output shapes, or dtype/trainability for every state entry. The executable result remains `BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT`; no L2B module or checkpoint is generated.
+
 ## L2B — DINT
 
 The source provides a 12-layer budget, 64 heads and references to differential spherical attention, Legendre polynomials/HCP and a Dale output. The available PDF source listing does not expose a complete DINT class with all projection dimensions and tensor shapes. Exact parameter counting is therefore not possible from the available source. No dimensions are inferred or invented.
