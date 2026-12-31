@@ -86,7 +86,7 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać wykonywalny audyt L2A Mamba-3 i L2C ATLAS-DeltaMemory na podstawie wszystkich warstw i biasów z listingów.
 - [x] Dodać fail-closed gate dla L2B, gdy PDF nie dostarcza pełnych kształtów tensorów.
 - [x] B3.13. Uzgodnić budżet L2A z kodem ComplexMamba3SSM i konfiguracją d_state; nie zmieniać wymiarów automatycznie. Dodano maszynowy kontrakt źródeł: PDF/YAML=256, konstruktor=128; wynik `BLOCKED_CODE_DEFAULT_CONFLICT`, bez automatycznej zmiany wymiaru.
-- [ ] B3.14. Uzgodnić budżet L2C z klasą ATLASDeltaMemory i wyjaśnić różnicę w mag_gate/projekcjach.
+- [x] B3.14. Uzgodnić budżet L2C z klasą ATLASDeltaMemory i wyjaśnić różnicę w mag_gate/projekcjach. Dodano rozbicie q/k/v/o, alpha_g/beta_g i mag_gate; źródło 50 597 952/layer kontra tabela 36 966 592/layer, wynik `BLOCKED_BUDGET_MISMATCH`.
 - [ ] B3.15. Dostarczyć kompletny tensor contract L2B_DINT_Attn (wszystkie projekcje, biasy, kształty i parametry trwałe).
 - [ ] B3.16. Dopiero po B3.13–B3.15 zbudować moduły L2 i checkpointy z exact state_dict/manifest agreement.
 
