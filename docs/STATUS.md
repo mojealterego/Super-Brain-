@@ -195,5 +195,5 @@ No trainable tensor state is defined by the visible L9–L12 classes. They remai
 
 - B3.13: source reconciliation implemented. PDF/YAML `d_state=256`; constructor default `128`; fail-closed result `BLOCKED_CODE_DEFAULT_CONFLICT`.
 - B3.14: L2C reconciliation implemented. Source class exposes q/k/v/o, `alpha_g`, `beta_g`, `mag_gate`; 50,597,952 source parameters/layer versus 36,966,592 implied by the manifest table; result `BLOCKED_BUDGET_MISMATCH`.
-- Local verification on the exact current `main) checkout: `python -m compileall -q src tests` PASS; `coverage run --branch -m pytest` PASS, 106 passed, 2 skipped; total coverage 56%.
+- Local verification on the exact current `main` checkout: `python -m compileall -q src tests` PASS; `coverage run --branch -m pytest` PASS, 106 passed, 2 skipped; total coverage 56%.
 - GitHub Actions run 61 for commit `c2be38d1bcdf35cf74636c805b932f4561a5234b`: failure before any job step (`steps=[]`). This is recorded as `CI-INFRA_FAILURE/NOT_RUN`, not a test PASS.
