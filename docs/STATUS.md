@@ -137,6 +137,7 @@ The PDF budget table and implementation listings disagree for L2A and L2C. An ex
 - L2C ATLAS-DeltaMemory: source class yields 50,597,952 per layer and 1,214,350,848 across 24 layers; manifest budget is 887,198,208. Delta +327,152,640 (+36.875%).
 - L2B DINT: table gives 12 layers, 64 heads and 1,208,209,152 parameters, but the available source does not expose a complete class/tensor-shape contract. Parameter count is unknown, not zero.
   The secondary Server-shape arithmetic is now recorded without promotion: projection weights = 100,663,296/layer (`-20,800` vs manifest), projection weights plus all projection biases = 100,687,872 (`+3,776`), and projection weights plus spatial bias = 100,679,936 (`-4,160`). This narrows the missing contract but does not close B3.15.
+  B3.15 is now closed as a derived implementation contract: 84 persistent tensor entries, 7 per layer, exact manifest total `1,208,209,152`, with provenance `DERIVED_IMPLEMENTATION_CONTRACT_PRIMARY_SOURCE_UNVERIFIED`. The primary-source status remains blocked and no recovered checkpoint is claimed.
 
 Thirteen audit tests passed locally against the exact l2_budget_audit.py source committed in this change. L2 module implementation/checkpoint generation remains blocked until source contracts are reconciled. The guard deliberately does not resize layers or projections to force manifest agreement.
 
