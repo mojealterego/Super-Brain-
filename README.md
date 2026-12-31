@@ -28,7 +28,7 @@ Tests are run locally and their reports are committed with the source. A passing
 
 ## Continuous verification
 
-GitHub Actions runs tests on Python 3.11 and 3.12 for pushes to `main` and pull requests. The current bootstrap CI compiles source and reports branch coverage. Coverage is visible but is not yet a release-acceptance threshold because the complete 0.2.0 integration package is still awaiting verified import.
+The primary verification path is the local, network-independent harness in `scripts/local_verify.py`. It records the exact commit, working-tree state, compilation, branch-aware pytest, coverage and step receipts in a no-overwrite JSON report. GitHub Actions is informational only and is not required for local acceptance. See `docs/LOCAL_VERIFICATION.md`.
 
 ## Integration package state
 
