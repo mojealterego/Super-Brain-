@@ -10,6 +10,7 @@ from omega_x_weights.l2_budget_audit import (
     audit_mamba3,
     atlas_delta_memory_layer_parameter_breakdown,
     build_dint_source_contract,
+    derive_dint_secondary_budget_scenarios,
     mamba3_layer_parameter_breakdown,
     reconcile_mamba3_d_state,
     reconcile_atlas_delta_memory_contract,
@@ -94,6 +95,18 @@ def test_dint_is_blocked_without_fabricating_missing_shapes() -> None:
     assert report.source_parameters is None
     assert report.matches_manifest is None
     assert report.details["heads"] == 64
+
+
+def test_dint_secondary_budget_scenarios_are_exact_but_not_source_proof() -> None:
+    report = derive_dint_secondary_budget_scenarios()
+    assert report["manifest_per_layer"] == 100_684_096
+    assert report["parameter_components_per_layer"]["projection_weights"] == 100_663_296
+    assert report["parameter_components_per_layer"]["projection_biases_if_present"] == 24_576
+    assert report["parameter_components_per_layer"]["spatial_bias_if_trainable"] == 16_640
+    assert report["scenarios_per_layer"]["weights_only"]["delta_vs_manifest"] == -20_800
+    assert report["scenarios_per_layer"]["weights_plus_projection_biases"]["delta_vs_manifest"] == 3_776
+    assert report["scenarios_per_layer"]["weights_plus_spatial_bias"]["delta_vs_manifest"] == -4_160
+    assert report["status"] == "SECONDARY_SCENARIOS_ONLY_SOURCE_CONTRACT_STILL_INCOMPLETE"
 
 
 def test_l2_aggregate_fails_closed() -> None:
