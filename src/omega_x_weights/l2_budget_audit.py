@@ -237,9 +237,13 @@ def reconcile_atlas_delta_memory_contract(
     layers = _positive_int(layers, "layers")
     breakdown = atlas_delta_memory_layer_parameter_breakdown(d_model, head_dim)
     if manifest_parameters % layers:
-        raise L2BudgetAuditError("manifest_parameters must be divisible by layers for an exact per-layer comparison")
+        raise L2BudgetAuditError(
+            "manifest_parameters must be divisible by layers for an exact per-layer comparison"
+        )
     manifest_per_layer = manifest_parameters // layers
-    projection_parameters = sum(breakdown[key] for key in ("q_proj", "k_proj", "v_proj", "o_proj"))
+    projection_parameters = sum(
+        breakdown[key] for key in ("q_proj", "k_proj", "v_proj", "o_proj")
+    )
     gate_parameters = breakdown["alpha_g"] + breakdown["beta_g"]
     source_per_layer = breakdown["total_per_layer"]
     return {
@@ -258,3 +262,57 @@ def reconcile_atlas_delta_memory_contract(
         "status": "PASS" if source_per_layer == manifest_per_layer else "BLOCKED_BUDGET_MISMATCH",
         "reason": (
             "The source class exposes q/k/v/o, alpha_g, beta_g and mag_gate with exact shapes, "
+            "but the manifest table is smaller by the reported amount; no projection or gate "
+            "may be removed automatically."
+        ),
+    }
+
+
+
+def audit_dint_source_coverage(
+    manifest_parameters: int = 1_208_209_152,
+    layers: int = 12,
+    heads: int = 64,
+) -> ModuleBudgetAudit:
+    """Represent the source gap explicitly; do not infer missing DINT projections."""
+    manifest_parameters = _positive_int(manifest_parameters, "manifest_parameters")
+    layers = _positive_int(layers, "layers")
+    heads = _positive_int(heads, "heads")
+    return ModuleBudgetAudit(
+        module="L2B_DINT_Attn",
+        layers=layers,
+        manifest_parameters=manifest_parameters,
+        source_parameters=None,
+        delta_parameters=None,
+        matches_manifest=None,
+        status="BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
+        details={
+            "heads": heads,
+            "source_lists_legendre_and_hcp": True,
+            "complete_pytorch_class_listing_found": False,
+            "reason": "The PDF gives the module role, layer count, head count and budget, "
+                      "but not enough projection definitions and tensor shapes to count "
+                      "the module state_dict exactly.",
+        },
+    )
+
+
+def audit_l2_contract() -> dict[str, Any]:
+    mamba = audit_mamba3()
+    dint = audit_dint_source_coverage()
+    atlas = audit_atlas_delta_memory()
+    statuses = (mamba["status"], dint.status, atlas["status"])
+    return {
+        "schema_version": "1.0.0",
+        "model": "OX-Ultra",
+        "source_dimensions": {"d_model": 4096, "l2_layers": 72},
+        "modules": {
+            "L2A": mamba,
+            "L2B": dint.as_dict(),
+            "L2C": atlas,
+        },
+        "all_modules_implementable_without_source_changes": all(
+            status == "PASS" for status in statuses
+        ),
+        "status": "PASS" if all(status == "PASS" for status in statuses) else "BLOCKED",
+    }
