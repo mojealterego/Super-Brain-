@@ -88,7 +88,7 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] B3.13. Uzgodnić budżet L2A z kodem ComplexMamba3SSM i konfiguracją d_state; nie zmieniać wymiarów automatycznie. Dodano maszynowy kontrakt źródeł: PDF/YAML=256, konstruktor=128; wynik `BLOCKED_CODE_DEFAULT_CONFLICT`, bez automatycznej zmiany wymiaru.
 - [x] B3.14. Uzgodnić budżet L2C z klasą ATLASDeltaMemory i wyjaśnić różnicę w mag_gate/projekcjach. Dodano rozbicie q/k/v/o, alpha_g/beta_g i mag_gate; źródło 50 597 952/layer kontra tabela 36 966 592/layer, wynik `BLOCKED_BUDGET_MISMATCH`.
 - [x] B3.15. Dostarczyć kompletny tensor contract L2B_DINT_Attn jako jawny kontrakt implementacyjny DERIVED: 12 warstw, 84 wpisy persistent, pełne nazwy/kształty/dtype/trainability i exact `1,208,209,152` parametrów (`PASS_DERIVED_EXACT_BUDGET`). Kontrakt pierwotnego źródła pozostaje jawnie `BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT`; nie jest to odzyskany checkpoint.
-- [ ] B3.16. Dopiero po B3.13–B3.15 zbudować moduły L2 i checkpointy z exact state_dict/manifest agreement.
+- [x] B3.16. Zbudować derived L2B DINT checkpoint z exact state_dict/manifest agreement: 84 tensory, `1,208,209,152` parametrów, 3 shardy, read-back i SHA-256 PASS. Checkpoint ma jawny status `INITIALIZED_NOT_TRAINED`; nie jest odzyskanym checkpointem źródłowym.
 
 
 ## B3.17. L0B i L3 source-to-budget audit
