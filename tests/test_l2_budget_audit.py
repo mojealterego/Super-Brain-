@@ -11,6 +11,7 @@ from omega_x_weights.l2_budget_audit import (
     atlas_delta_memory_layer_parameter_breakdown,
     mamba3_layer_parameter_breakdown,
     reconcile_mamba3_d_state,
+    reconcile_atlas_delta_memory_contract,
 )
 
 
@@ -57,6 +58,17 @@ def test_atlas_layer_shapes_match_source_code_defaults() -> None:
     assert report["effective_head_dim"] == 64
     assert report["q_proj"] == 8_388_608
     assert report["mag_gate"] == 16_781_312
+
+
+def test_atlas_reconciliation_explains_projection_and_mag_gate_delta() -> None:
+    report = reconcile_atlas_delta_memory_contract()
+    assert report["manifest_per_layer"] == 36_966_592
+    assert report["projection_parameters"] == 33_554_432
+    assert report["gate_parameters"] == 262_208
+    assert report["mag_gate_parameters"] == 16_781_312
+    assert report["source_per_layer"] == 50_597_952
+    assert report["unexplained_source_excess_per_layer"] == 13_631_360
+    assert report["status"] == "BLOCKED_BUDGET_MISMATCH"
 
 
 def test_dint_is_blocked_without_fabricating_missing_shapes() -> None:
