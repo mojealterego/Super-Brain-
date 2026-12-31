@@ -1,0 +1,33 @@
+{
+  "checkpoint_state": "INITIALIZED_NOT_TRAINED",
+  "manifest_sha256": "8c217f118e3b1e8cd8368b17aba2ce6d9759550c189456de12928bc4987fa19f",
+  "parameter_count": 1208209152,
+  "primary_source_status": "UNVERIFIED_PRIMARY_SOURCE",
+  "raw_tensor_bytes": 2416917504,
+  "root_seed": 20261231,
+  "shards": [
+    {
+      "bytes": 1007053136,
+      "parameter_count": 503420480,
+      "path": "model-00001-of-00003.safetensors",
+      "sha256": "06bf0a89668b3cc68907dcf06c8c679f63a6889bde1ddb8a9faf51a743ac7207",
+      "tensor_count": 35
+    },
+    {
+      "bytes": 1007053136,
+      "parameter_count": 503420480,
+      "path": "model-00002-of-00003.safetensors",
+      "sha256": "2ca64bc7f21d8351b2debe4c1f092b023cf9ecfa044f810cee423cce3caf7832",
+      "tensor_count": 35
+    },
+    {
+      "bytes": 402821416,
+      "parameter_count": 201368192,
+      "path": "model-00003-of-00003.safetensors",
+      "sha256": "3f4d4da4fe204fc7820d7ae0b5d4f6a7c9928cf42017527caee7cb8095464c02",
+      "tensor_count": 14
+    }
+  ],
+  "source_kind": "DERIVED_IMPLEMENTATION_CONTRACT",
+  "tensor_count": 84
+}
