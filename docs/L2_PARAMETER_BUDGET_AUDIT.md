@@ -12,6 +12,18 @@ The 94-page architecture PDF's module budget table assigns:
 
 The Python listing defines ComplexMamba3SSM with d_inner=2*d_model, in_proj, dt_proj, b_proj, c_proj, log_tau, omega, d_skip and BalancedDaleLinear output. The class constructor default is d_state=128; the OX-Ultra YAML configuration states d_state=256.
 
+## L2A dimension reconciliation
+
+The three dimension sources are compared explicitly by `reconcile_mamba3_d_state()`:
+
+| Source | d_state | Result |
+|---|---:|---|
+| PDF L2A contract | 256 | agrees with deployment configuration |
+| `configs/omega_x_unified.yaml` / OX-Ultra | 256 | selected configured value |
+| `ComplexMamba3SSM` constructor default | 128 | conflicts with configured value |
+
+This is a source-contract conflict, not a reason to resize the architecture. The audit keeps the configured value at 256, records the constructor default as 128, and returns `BLOCKED_CODE_DEFAULT_CONFLICT` for the dimension reconciliation. No dimension is changed automatically.
+
 ## L2A — Mamba-3
 
 For d_model=4096, d_inner=8192, d_state=256 and Dale E/I split 80/20:
