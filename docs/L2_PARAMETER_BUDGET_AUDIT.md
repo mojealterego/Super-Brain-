@@ -39,6 +39,21 @@ Total: 172,000,256 parameters per layer; 6,192,009,216 across 36 layers. The tab
 
 Using the Python class default d_state=128 still produces 6,116,493,312 parameters across 36 layers, exceeding the table by 828,665,856 (+15.671%). The default/config discrepancy therefore does not explain the budget gap.
 
+## L2C contract reconciliation
+
+The executable reconciliation now separates the source tensors instead of hiding the discrepancy:
+
+| Component | Source parameters/layer |
+|---|---:|
+| q/k/v/o projections | 33,554,432 |
+| alpha_g + beta_g | 262,208 |
+| mag_gate | 16,781,312 |
+| Source-class total | 50,597,952 |
+| Manifest-table implied total | 36,966,592 |
+| Unexplained excess | 13,631,360 |
+
+The source class is dimensionally explicit (`d_mem=2048`, `n_heads=32`, `head_dim=64`). The result is `BLOCKED_BUDGET_MISMATCH`: the implementation must not delete `mag_gate`, reduce projections or alter dimensions merely to reach the table value.
+
 ## L2C — ATLAS-DeltaMemory
 
 The source class defines d_mem=max(64,d_model//2)=2048 and n_heads=32. Its trainable modules count as:
