@@ -75,6 +75,8 @@ The source contract now records the facts that are actually present:
 
 A secondary engineering reference in `mojealterego/Server` proposes candidate shapes Q/K `(4096,8192)`, V/O `(4096,4096)` and spatial bias `(64,260)) with HCP-256 plus Legendre P1–P4. These values are recorded with authority `SECONDARY_ENGINEERING_REFERENCE_NOT_SOURCE_PROOF`; they are not promoted into the Super-Brain state contract.
 
+The executable secondary-budget comparison now makes the unresolved delta explicit. The four documented projection weights account for `100,663,296` parameters per layer, versus the manifest-implied `100,684,096` (`-20,800`). Adding all four projection biases gives `100,687,872` (`+3,776`). Adding only the documented spatial bias gives `100,679,936` (`-4,160`). None of these scenarios is a complete `state_dict`: norm parameters, lambda/gamma, Dale output, trainability and canonical names remain unspecified. Therefore these are exact arithmetic scenarios, not source proof and not an implementation authorization.
+
 The contract deliberately contains zero tensor entries because the source does not provide complete projection names, projection/bias shapes, differential-attention parameter shapes, Legendre order tensors, HCP projection tensors, Dale E/I output shapes, or dtype/trainability for every state entry. The executable result remains `BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT`; no L2B module or checkpoint is generated.
 
 ## L2B — DINT
