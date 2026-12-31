@@ -79,6 +79,10 @@ The executable secondary-budget comparison now makes the unresolved delta explic
 
 The contract deliberately contains zero tensor entries because the source does not provide complete projection names, projection/bias shapes, differential-attention parameter shapes, Legendre order tensors, HCP projection tensors, Dale E/I output shapes, or dtype/trainability for every state entry. The executable result remains `BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT`; no L2B module or checkpoint is generated.
 
+### Derived implementation contract
+
+To unblock implementation without falsifying provenance, the repository now contains `build_dint_derived_tensor_contract()`. It defines 84 persistent entries (7 per layer × 12 layers), with exact names, shapes, dtype and trainability. Each layer contains Q/K `(8192,4096)`, V/O `(4096,4096)`, spatial bias `(64,260)`, `lambda_gamma` `(4096,)` and headwise norm scale `(64,)`; projection biases are explicitly absent. The resulting total is exactly `1,208,209,152` parameters. This is `PASS_DERIVED_EXACT_BUDGET`, not recovered source truth: `primary_source_contract_status` remains `BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT`.
+
 ## L2B — DINT
 
 The source provides a 12-layer budget, 64 heads and references to differential spherical attention, Legendre polynomials/HCP and a Dale output. The available PDF source listing does not expose a complete DINT class with all projection dimensions and tensor shapes. Exact parameter counting is therefore not possible from the available source. No dimensions are inferred or invented.
