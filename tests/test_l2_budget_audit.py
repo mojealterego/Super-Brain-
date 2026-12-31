@@ -9,6 +9,7 @@ from omega_x_weights.l2_budget_audit import (
     audit_l2_contract,
     audit_mamba3,
     atlas_delta_memory_layer_parameter_breakdown,
+    build_dint_source_contract,
     mamba3_layer_parameter_breakdown,
     reconcile_mamba3_d_state,
     reconcile_atlas_delta_memory_contract,
@@ -69,6 +70,19 @@ def test_atlas_reconciliation_explains_projection_and_mag_gate_delta() -> None:
     assert report["source_per_layer"] == 50_597_952
     assert report["unexplained_source_excess_per_layer"] == 13_631_360
     assert report["status"] == "BLOCKED_BUDGET_MISMATCH"
+
+
+def test_dint_source_contract_records_facts_and_missing_fields() -> None:
+    contract = build_dint_source_contract()
+    assert contract["tensor_prefix"] == "model.l2b_dint"
+    assert contract["source_facts"]["layers"] == 12
+    assert contract["source_facts"]["heads"] == 64
+    assert contract["source_facts"]["d_model"] == 4096
+    assert contract["source_facts"]["connectome_harmonics_m_h"] == 256
+    assert contract["source_facts"]["source_nodes_k_s"] == 407
+    assert contract["tensor_entries"] == []
+    assert len(contract["missing_contract_fields"]) == 7
+    assert contract["status"] == "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT"
 
 
 def test_dint_is_blocked_without_fabricating_missing_shapes() -> None:
