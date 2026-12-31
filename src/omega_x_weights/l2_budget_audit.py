@@ -226,50 +226,35 @@ def audit_atlas_delta_memory(
     }
 
 
-def audit_dint_source_coverage(
-    manifest_parameters: int = 1_208_209_152,
-    layers: int = 12,
-    heads: int = 64,
-) -> ModuleBudgetAudit:
-    """Represent the source gap explicitly; do not infer missing DINT projections."""
+def reconcile_atlas_delta_memory_contract(
+    manifest_parameters: int = 887_198_208,
+    layers: int = 24,
+    d_model: int = 4096,
+    head_dim: int = 64,
+) -> dict[str, Any]:
+    """Explain the L2C table/source delta without inventing tensor shapes."""
     manifest_parameters = _positive_int(manifest_parameters, "manifest_parameters")
     layers = _positive_int(layers, "layers")
-    heads = _positive_int(heads, "heads")
-    return ModuleBudgetAudit(
-        module="L2B_DINT_Attn",
-        layers=layers,
-        manifest_parameters=manifest_parameters,
-        source_parameters=None,
-        delta_parameters=None,
-        matches_manifest=None,
-        status="BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT",
-        details={
-            "heads": heads,
-            "source_lists_legendre_and_hcp": True,
-            "complete_pytorch_class_listing_found": False,
-            "reason": "The PDF gives the module role, layer count, head count and budget, "
-                      "but not enough projection definitions and tensor shapes to count "
-                      "the module state_dict exactly.",
-        },
-    )
-
-
-def audit_l2_contract() -> dict[str, Any]:
-    mamba = audit_mamba3()
-    dint = audit_dint_source_coverage()
-    atlas = audit_atlas_delta_memory()
-    statuses = (mamba["status"], dint.status, atlas["status"])
+    breakdown = atlas_delta_memory_layer_parameter_breakdown(d_model, head_dim)
+    if manifest_parameters % layers:
+        raise L2BudgetAuditError("manifest_parameters must be divisible by layers for an exact per-layer comparison")
+    manifest_per_layer = manifest_parameters // layers
+    projection_parameters = sum(breakdown[key] for key in ("q_proj", "k_proj", "v_proj", "o_proj"))
+    gate_parameters = breakdown["alpha_g"] + breakdown["beta_g"]
+    source_per_layer = breakdown["total_per_layer"]
     return {
-        "schema_version": "1.0.0",
-        "model": "OX-Ultra",
-        "source_dimensions": {"d_model": 4096, "l2_layers": 72},
-        "modules": {
-            "L2A": mamba,
-            "L2B": dint.as_dict(),
-            "L2C": atlas,
+        "module": "L2C_ATLAS_DeltaMem",
+        "manifest_per_layer": manifest_per_layer,
+        "source_per_layer": source_per_layer,
+        "projection_parameters": projection_parameters,
+        "gate_parameters": gate_parameters,
+        "mag_gate_parameters": breakdown["mag_gate"],
+        "unexplained_source_excess_per_layer": source_per_layer - manifest_per_layer,
+        "source_dimensions": {
+            "d_mem": breakdown["d_mem"],
+            "n_heads": breakdown["n_heads"],
+            "head_dim": breakdown["effective_head_dim"],
         },
-        "all_modules_implementable_without_source_changes": all(
-            status == "PASS" for status in statuses
-        ),
-        "status": "PASS" if all(status == "PASS" for status in statuses) else "BLOCKED",
-    }
+        "status": "PASS" if source_per_layer == manifest_per_layer else "BLOCKED_BUDGET_MISMATCH",
+        "reason": (
+            "The source class exposes q/k/v/o, alpha_g, beta_g and mag_gate with exact shapes, "
