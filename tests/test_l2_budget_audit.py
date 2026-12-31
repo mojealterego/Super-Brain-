@@ -81,6 +81,9 @@ def test_dint_source_contract_records_facts_and_missing_fields() -> None:
     assert contract["source_facts"]["connectome_harmonics_m_h"] == 256
     assert contract["source_facts"]["source_nodes_k_s"] == 407
     assert contract["tensor_entries"] == []
+    assert contract["secondary_reference"]["authority"] == "SECONDARY_ENGINEERING_REFERENCE_NOT_SOURCE_PROOF"
+    assert contract["secondary_reference"]["candidate_shapes"]["q_projection"] == [4096, 8192]
+    assert contract["secondary_reference"]["candidate_shapes"]["spatial_bias"] == [64, 260]
     assert len(contract["missing_contract_fields"]) == 7
     assert contract["status"] == "BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT"
 
