@@ -23,6 +23,22 @@ For d_model=4096, source_nodes=407, harmonics=256, modalities=9 and n_heads=64:
 
 Total source class: 68,239,360 parameters. The module table assigns 16,793,600, a mismatch of +51,445,760. The implementation is blocked pending a source-level reconciliation. The QR basis is not counted as a learned tensor.
 
+### B3.18 reconciliation result
+
+The reconciliation is executable through `reconcile_l0b_sensory_gt_budget()` and covered by a regression test. It does not silently alter the source contract:
+
+| Check | Value |
+|---|---:|
+| Manifest budget | 16,793,600 |
+| Source-derived total | 68,239,360 |
+| Source minus manifest | +51,445,760 |
+| MultiheadAttention alone | 67,125,248 |
+| Manifest minus MultiheadAttention alone | -50,331,648 |
+| Non-attention source components | 1,114,112 |
+| HCP basis trainable parameters | 0 |
+
+Because the manifest is already 50,331,648 parameters below the listed attention block alone, no deletion, resizing or reinterpretation is accepted as automatic reconciliation. B3.18 is therefore closed as an evidence audit with result `BLOCKED_BUDGET_MISMATCH`; L0B construction remains blocked until an authoritative source or corrected integer budget is supplied.
+
 ## L3 — LowRankKuramotoCTMSheaf
 
 The PDF table gives 12 layers, N_osc=256, CTM rank=48 and 262,388,760 parameters. The source class exposes drive, omega, sync_u, sync_out, sheaf_send, sheaf_recv and cert_head.
@@ -115,3 +131,4 @@ The source computes two scalar values from OntosConfig (Landauer energy per bit 
 - L12 (table 8,405,056): M,R closure stores two Python floats (energy budget 5.0 J and enzyme health 1.0); no learned tensor is defined.
 
 All four are runtime helpers, not checkpointable parameterized modules in the provided source.
+
