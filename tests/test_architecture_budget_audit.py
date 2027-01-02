@@ -6,6 +6,7 @@ from omega_x_weights.architecture_budget_audit import (
     ArchitectureAuditError,
     audit_complete_known_source_contracts,
     audit_l0b_sensory_gt,
+    reconcile_l0b_sensory_gt_budget,
     audit_l3_kuramoto_ctm_sheaf,
     audit_l4a_source_coverage,
     audit_l5_vjepa21,
@@ -36,6 +37,21 @@ def test_l0b_counts_all_source_class_parameters() -> None:
 def test_l0b_hcp_basis_is_buffer_not_parameter() -> None:
     report = audit_l0b_sensory_gt()
     assert report.breakdown["u_hcp_buffer"] == 0
+
+
+def test_b318_l0b_reconciliation_is_explicit_and_fail_closed() -> None:
+    report = reconcile_l0b_sensory_gt_budget()
+    assert report["status"] == "BLOCKED_BUDGET_MISMATCH"
+    assert report["manifest_parameters"] == 16_793_600
+    assert report["source_parameters_total"] == 68_239_360
+    assert report["delta_parameters_source_minus_manifest"] == 51_445_760
+    assert report["manifest_residual_after_all_source_components"] == -51_445_760
+    assert report["attention_parameters"] == 67_125_248
+    assert report["non_attention_parameters"] == 1_114_112
+    assert report["manifest_minus_attention_parameters"] == -50_331_648
+    assert report["u_hcp_is_trainable"] is False
+    assert report["resolution"] == "BLOCKED_BUDGET_MISMATCH"
+    assert "MultiheadAttention alone" in report["decision"]
 
 
 def test_l0b_supports_source_node_harmonic_clamping() -> None:
@@ -279,3 +295,4 @@ def test_combined_contract_audit_is_fail_closed() -> None:
     assert report["audits"]["L10"]["source_parameters_total"] == 0
     assert report["audits"]["L11"]["source_parameters_total"] == 0
     assert report["audits"]["L12"]["source_parameters_total"] == 0
+
