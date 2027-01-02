@@ -58,6 +58,10 @@ Total: 35,877,633 per layer; 430,531,596 across 12 layers. The source-derived to
 
 L0B and L3 checkpoint generation remains blocked until source classes and the integer budget table agree. The audit is implemented in architecture_budget_audit.py and covered by tests. It imports the existing L2 audit rather than duplicating L2 budget values. No architecture dimensions are altered to fit the manifest.
 
+### B3.19 reconciliation result
+
+`reconcile_l3_kuramoto_ctm_sheaf_budget()` records the exact 12-layer comparison. The manifest divides evenly to `21,865,730` parameters per layer, but the source listing requires `35,877,633` per layer. The resulting total delta is `+168,142,836`. This is a source/manifest blocker, not permission to change `N_osc`, CTM rank, layer count or tensor shapes.
+
 
 ## L4A — Salience Router and DejaVu
 
