@@ -153,6 +153,10 @@ Added src/omega_x_weights/architecture_budget_audit.py and tests/test_architectu
 
 Eighteen tests passed locally for the L0B/L3 audit using a local fixture for the already-separately-tested L2 audit interface. The exact L2 audit suite previously passed 13/13 against the committed L2 audit implementation. The combined suite on an exact GitHub checkout is not yet confirmed. No module weights or checkpoint are generated while the source and table budgets disagree.
 
+### B3.18 L0B reconciliation — 2027-01-02
+
+The L0B reconciliation is now an executable record, not only prose. `reconcile_l0b_sensory_gt_budget()` proves that the manifest (`16,793,600`) is below the source-listed `MultiheadAttention` block alone (`67,125,248`), while the complete source listing totals `68,239,360` (`+51,445,760`). The HCP QR basis remains a non-trainable buffer. Result: `BLOCKED_BUDGET_MISMATCH`; no source tensor or dimension was altered and no L0B checkpoint was generated.
+
 
 ## L4A router source-contract gate — 2026-12-28
 
@@ -204,3 +208,4 @@ No trainable tensor state is defined by the visible L9–L12 classes. They remai
 - B3.15: partial source contract recorded for L2B (12 layers, 64 heads, d_model=4096, K_s=407, M_h=256); full tensor contract remains BLOCKED_INCOMPLETE_SOURCE_TENSOR_CONTRACT.
 
 - Local harness verification: `python scripts/local_verify.py --output <new-report.json>` on a fresh checkout returned PASS; compile, pytest, coverage and coverage-report all passed; `116 passed`, coverage `72%`, commit `4360acbe8e30682cc810e6f51de8ecb8ee49e2db`.
+
