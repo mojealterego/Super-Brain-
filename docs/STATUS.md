@@ -157,6 +157,10 @@ Eighteen tests passed locally for the L0B/L3 audit using a local fixture for the
 
 The L0B reconciliation is now an executable record, not only prose. `reconcile_l0b_sensory_gt_budget()` proves that the manifest (`16,793,600`) is below the source-listed `MultiheadAttention` block alone (`67,125,248`), while the complete source listing totals `68,239,360` (`+51,445,760`). The HCP QR basis remains a non-trainable buffer. Result: `BLOCKED_BUDGET_MISMATCH`; no source tensor or dimension was altered and no L0B checkpoint was generated.
 
+### B3.19 L3 reconciliation — 2027-01-02
+
+`reconcile_l3_kuramoto_ctm_sheaf_budget()` records the exact 12-layer comparison: the manifest is `262,388,760`, while the source-derived total is `430,531,596` (`+168,142,836`). The manifest divides evenly to `21,865,730` per layer, versus `35,877,633` from the listed tensors. Result: `BLOCKED_BUDGET_MISMATCH`; no dimensions or source tensors were altered and no L3 checkpoint was generated.
+
 
 ## L4A router source-contract gate — 2026-12-28
 
