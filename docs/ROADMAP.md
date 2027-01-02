@@ -95,7 +95,7 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać dokładne liczenie parametrów SensoryGTFrontend z MultiheadAttention, embeddingami, projekcjami i RMSNorm.
 - [x] Dodać dokładne liczenie parametrów LowRankKuramotoCTMSheaf dla N_osc=256 i CTM rank=48.
 - [x] Połączyć audyt L0B/L2/L3 w jeden raport fail-closed.
-- [ ] B3.18. Uzgodnić budżet L0B 16 793 600 z listingiem klasy SensoryGTFrontend (68 239 360).
+- [x] B3.18. Wykonać maszynową próbę uzgodnienia budżetu L0B 16 793 600 z listingiem klasy SensoryGTFrontend (68 239 360). Wynik pozostaje `BLOCKED_BUDGET_MISMATCH`: manifest jest mniejszy od samego `MultiheadAttention`; bez autorytatywnej korekty źródła/budżetu nie zmieniono wymiarów i nie wygenerowano checkpointu.
 - [ ] B3.19. Uzgodnić budżet L3 262 388 760 z listingiem LowRankKuramotoCTMSheaf (430 531 596).
 - [ ] B3.20. Dopiero po uzgodnieniu źródeł rozpocząć budowę L0B/L2/L3 tensor layouts i checkpointów.
 
@@ -136,3 +136,4 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Rozdzielić skalarne runtime state (M,R) od tensorów.
 - [x] Dodać L9–L12 do agregatora oraz testów.
 - [ ] B3.34. Uzgodnić budżety L9 (34 013 824), L10 (25 198 848), L11 (14 952 448), L12 (8 405 056) z kompletnymi definicjami tensorów/embeddingów/stanów learned; nie generować sztucznych tensorów z samych budżetów.
+
