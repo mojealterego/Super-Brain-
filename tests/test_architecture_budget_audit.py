@@ -8,6 +8,7 @@ from omega_x_weights.architecture_budget_audit import (
     audit_l0b_sensory_gt,
     reconcile_l0b_sensory_gt_budget,
     audit_l3_kuramoto_ctm_sheaf,
+    reconcile_l3_kuramoto_ctm_sheaf_budget,
     audit_l4a_source_coverage,
     audit_l5_vjepa21,
     audit_l6a_runtime_coverage,
@@ -82,6 +83,22 @@ def test_l3_rank_and_oscillator_dimensions_are_explicit() -> None:
     assert report.breakdown["drive"] == 4096 * 128 + 128
     assert report.breakdown["omega"] == 64
     assert report.breakdown["sync_u"] == 64 * 32
+
+
+def test_b319_l3_reconciliation_is_explicit_and_fail_closed() -> None:
+    report = reconcile_l3_kuramoto_ctm_sheaf_budget()
+    assert report["status"] == "BLOCKED_BUDGET_MISMATCH"
+    assert report["manifest_parameters"] == 262_388_760
+    assert report["source_parameters_per_layer"] == 35_877_633
+    assert report["source_parameters_total"] == 430_531_596
+    assert report["delta_parameters_source_minus_manifest"] == 168_142_836
+    assert report["manifest_residual_after_all_source_components"] == -168_142_836
+    assert report["manifest_division"] == {
+        "floor_per_layer": 21_865_730,
+        "remainder": 0,
+        "layers": 12,
+    }
+    assert report["resolution"] == "BLOCKED_BUDGET_MISMATCH"
 
 
 @pytest.mark.parametrize(
