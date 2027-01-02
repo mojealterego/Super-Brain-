@@ -179,6 +179,56 @@ def audit_l3_kuramoto_ctm_sheaf(
     )
 
 
+def reconcile_l3_kuramoto_ctm_sheaf_budget(
+    manifest_parameters: int = 262_388_760,
+    layers: int = 12,
+    d_model: int = 4096,
+    n_osc: int = 256,
+    ctm_rank: int = 48,
+    stalk_dim: int = 8,
+) -> dict[str, Any]:
+    """Produce the explicit B3.19 reconciliation record without resizing L3."""
+    audit = audit_l3_kuramoto_ctm_sheaf(
+        manifest_parameters=manifest_parameters,
+        layers=layers,
+        d_model=d_model,
+        n_osc=n_osc,
+        ctm_rank=ctm_rank,
+        stalk_dim=stalk_dim,
+    )
+    per_layer = audit.source_parameters_per_layer
+    total = audit.source_parameters_total
+    assert isinstance(per_layer, int)
+    assert isinstance(total, int)
+    manifest_per_layer, remainder = divmod(audit.manifest_parameters, layers)
+    return {
+        "module": audit.module,
+        "status": audit.status,
+        "matches_manifest": audit.matches_manifest,
+        "manifest_parameters": audit.manifest_parameters,
+        "source_parameters_per_layer": per_layer,
+        "source_parameters_total": total,
+        "delta_parameters_source_minus_manifest": audit.delta_parameters,
+        "manifest_residual_after_all_source_components": audit.manifest_parameters - total,
+        "manifest_division": {
+            "floor_per_layer": manifest_per_layer,
+            "remainder": remainder,
+            "layers": layers,
+        },
+        "component_breakdown_per_layer": dict(audit.breakdown),
+        "resolution": "SOURCE_AND_MANIFEST_AGREE"
+        if audit.matches_manifest
+        else "BLOCKED_BUDGET_MISMATCH",
+        "decision": (
+            "Build may proceed from the reconciled source contract."
+            if audit.matches_manifest
+            else "Do not build L3 weights: the source-derived 12-layer total "
+            "requires an authoritative correction to the source contract or "
+            "integer manifest budget."
+        ),
+    }
+
+
 def audit_l4a_source_coverage(
     manifest_parameters: int = 44_074_896,
     layers: int = 48,
