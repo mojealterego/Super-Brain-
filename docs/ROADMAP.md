@@ -96,7 +96,7 @@ Nie wolno oznaczyć OX-Ultra jako READY/PRODUCTION dopóki:
 - [x] Dodać dokładne liczenie parametrów LowRankKuramotoCTMSheaf dla N_osc=256 i CTM rank=48.
 - [x] Połączyć audyt L0B/L2/L3 w jeden raport fail-closed.
 - [x] B3.18. Wykonać maszynową próbę uzgodnienia budżetu L0B 16 793 600 z listingiem klasy SensoryGTFrontend (68 239 360). Wynik pozostaje `BLOCKED_BUDGET_MISMATCH`: manifest jest mniejszy od samego `MultiheadAttention`; bez autorytatywnej korekty źródła/budżetu nie zmieniono wymiarów i nie wygenerowano checkpointu.
-- [ ] B3.19. Uzgodnić budżet L3 262 388 760 z listingiem LowRankKuramotoCTMSheaf (430 531 596).
+- [x] B3.19. Wykonać maszynową próbę uzgodnienia budżetu L3 262 388 760 z listingiem LowRankKuramotoCTMSheaf (430 531 596). Wynik pozostaje `BLOCKED_BUDGET_MISMATCH`: manifest daje 21 865 730/layer, listing 35 877 633/layer; nie zmieniono wymiarów i nie wygenerowano checkpointu.
 - [ ] B3.20. Dopiero po uzgodnieniu źródeł rozpocząć budowę L0B/L2/L3 tensor layouts i checkpointów.
 
 
