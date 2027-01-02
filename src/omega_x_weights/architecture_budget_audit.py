@@ -83,6 +83,62 @@ def audit_l0b_sensory_gt(
     )
 
 
+def reconcile_l0b_sensory_gt_budget(
+    manifest_parameters: int = 16_793_600,
+    d_model: int = 4096,
+    n_source_nodes: int = 407,
+    n_harmonics: int = 256,
+    num_modalities: int = 9,
+    n_heads: int = 64,
+) -> dict[str, Any]:
+    """Produce the explicit B3.18 reconciliation record without resizing the source."""
+    audit = audit_l0b_sensory_gt(
+        manifest_parameters=manifest_parameters,
+        d_model=d_model,
+        n_source_nodes=n_source_nodes,
+        n_harmonics=n_harmonics,
+        num_modalities=num_modalities,
+        n_heads=n_heads,
+    )
+    attention = audit.breakdown["sensor_graph_attn"]
+    total = audit.source_parameters_total
+    assert isinstance(attention, int)
+    assert isinstance(total, int)
+    non_attention = total - attention
+    manifest_minus_attention = audit.manifest_parameters - attention
+    matches = audit.matches_manifest is True
+    return {
+        "module": audit.module,
+        "status": audit.status,
+        "matches_manifest": audit.matches_manifest,
+        "manifest_parameters": audit.manifest_parameters,
+        "source_parameters_total": total,
+        "delta_parameters_source_minus_manifest": audit.delta_parameters,
+        "manifest_residual_after_all_source_components": audit.manifest_parameters - total,
+        "source_dimensions": {
+            "d_model": d_model,
+            "n_source_nodes": n_source_nodes,
+            "n_harmonics_effective": min(n_harmonics, n_source_nodes),
+            "num_modalities": num_modalities,
+            "n_heads_configured": n_heads,
+            "n_heads_attention": max(1, n_heads // 2),
+        },
+        "component_breakdown": dict(audit.breakdown),
+        "attention_parameters": attention,
+        "non_attention_parameters": non_attention,
+        "manifest_minus_attention_parameters": manifest_minus_attention,
+        "u_hcp_is_trainable": False,
+        "resolution": "SOURCE_AND_MANIFEST_AGREE" if matches else "BLOCKED_BUDGET_MISMATCH",
+        "decision": (
+            "Build may proceed from the reconciled source contract."
+            if matches
+            else "Do not build L0B weights: manifest is lower than the source-listed "
+            "MultiheadAttention alone; source tensors and dimensions require an "
+            "authoritative correction."
+        ),
+    }
+
+
 def audit_l3_kuramoto_ctm_sheaf(
     manifest_parameters: int = 262_388_760,
     layers: int = 12,
@@ -406,3 +462,4 @@ def audit_complete_known_source_contracts() -> dict[str, Any]:
         "all_known_contracts_pass": passed,
         "status": "PASS" if passed else "BLOCKED",
     }
+
